@@ -174,7 +174,7 @@ nodos libres en el pool y se pidieron 4» (422).
 Un entrenamiento real sobre el gold dura milisegundos, así que no hay nada que ver «avanzar». La
 interfaz abre el WebSocket antes de lanzarlo, recibe todas las rondas (`entrenamiento.ronda`) a
 medida que llegan y las **reproduce a ritmo humano**: la inercia por iteración, una curva que baja, y el tiempo de cada nodo
-en cada ronda, en barras. La pantalla dice cuánto duró de verdad y que lo que se ve es una
+en cada ronda, en barras. La pantalla da la duración real y aclara que lo que se ve es una
 reproducción. Al terminar muestra el resultado: iteraciones, motivo de parada, diferencia con el
 K-Means secuencial, tiempo total y si el modelo quedó activo; si abortó, el error con el nodo que
 falló. Para ver las rondas llegar en vivo está el preajuste «medición larga»: unas 300 réplicas del
@@ -209,7 +209,7 @@ Captura real de pantalla: una medición larga en curso. Va en
 :::
 ::::
 
-![El resultado del entrenamiento: las iteraciones, el motivo de parada, la diferencia con el K-Means secuencial, cuánto duró de verdad y el modelo que quedó activo](capturas/tb2/entrenamiento/05-resultado.png){#fig-ui-entrenamiento-resultado width=16cm}
+![El resultado del entrenamiento: las iteraciones, el motivo de parada, la diferencia con el K-Means secuencial, la duración real y el modelo que quedó activo](capturas/tb2/entrenamiento/05-resultado.png){#fig-ui-entrenamiento-resultado width=16cm}
 
 :::: {si-falta="capturas/tb2/entrenamiento/05-resultado.png"}
 ::: {.callout-warning title="PENDIENTE"}
