@@ -16,8 +16,9 @@ incluyen después, como se entregaron. -->
    hub que lo reparte es el de la PC4, que nunca espera a un cliente lento.
 
 3. **Servir la interfaz y la API desde el mismo origen simplificó la seguridad.** No hizo falta abrir
-   CORS: la lista de orígenes está vacía y un pedido desde otro sitio se rechaza. Eso permitió una
-   política de contenido estricta y un control de origen del WebSocket sin configuración. La interfaz
+   CORS: la lista de orígenes está vacía y un pedido desde otro sitio se rechaza. Eso, junto con no
+   cargar nada de terceros, permitió una política de contenido estricta y un control de origen del
+   WebSocket sin configuración. La interfaz
    esconde lo que un rol no puede usar, pero quien decide es la API, y eso se probó con `curl`
    contra el despliegue público y contra el Compose local: sin token, con tokens alterados y con el
    rol equivocado (@sec-politicas-probadas).
@@ -29,7 +30,7 @@ incluyen después, como se entregaron. -->
    {{< meta cifras.latencia_tb2.remota_p50_salud >}} ms, casi todos de red: la API cumple donde corre, y
    lo que ve un usuario lejano depende también de su conexión.
 
-5. **La API aplica la norma tal como está escrita.** Los datos de prueba son lecturas reales con el
+5. **La API aplica la regla de la alerta sin diferencias con un cálculo independiente.** Los datos de prueba son lecturas reales con el
    resultado esperado calculado aparte, sin consultar a la API; de
    {{< meta cifras.series.verificadas >}} lecturas enviadas, hubo {{< meta cifras.series.diferencias >}}
    diferencias en la media, la alerta, la banda INCA o el régimen (@lst-salida-series).
@@ -38,8 +39,8 @@ incluyen después, como se entregaron. -->
    en el {{< meta cifras.impacto.pct_sobre_eca >}} de las horas-estación medidas, concentrado en
    {{< meta cifras.impacto.estaciones_con_horas >}} estaciones, y en dos campañas de
    {{< meta cifras.impacto.top2_distrito >}} casi todo el tiempo. El régimen alto del K-Means anuncia los
-   episodios con horas de margen, pero de forma intermitente y con muchas falsas
-   alarmas: por eso la alerta compara la media de 24 horas con el ECA (@sec-impacto). El posible
+   episodios con horas de margen, pero de forma intermitente y, como alerta, con una precisión de
+   {{< meta cifras.impacto.precision_regimen >}}: por eso la alerta compara la media de 24 horas con el ECA (@sec-impacto). El posible
    beneficio está en los {{< meta cifras.impacto.distritos >}} distritos con una estación horaria, donde
    facilitaría consultar las mediciones y los avisos; su población no se suma, porque vivir en el
    distrito no es respirar el aire que mide la estación.

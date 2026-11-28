@@ -116,6 +116,7 @@ cifras de este informe: ninguna cifra sale de la redacción.
 | Ejemplos y diagrama de entidades, configuración de MongoDB y Redis y sus evidencias, en la PC4 (Dayana Gómez) | ChatGPT y Codex (OpenAI) | Revisión de cada solicitud de cambios; los registros se comprobaron contra las bases del Compose levantado |
 | Borrador del contrato OpenAPI y colección de Postman, en la PC4 (Julio Meza) | ChatGPT (OpenAI) | Revisión de cada solicitud de cambios; el contrato se corrigió contra el código y la colección se corrió contra la API real |
 | Revisión de los textos y las fuentes de la página de impacto, en el TB2 (Julio Meza, PR #115) | Codex (OpenAI) | Revisión de la solicitud de cambios; los textos se contrastaron con el informe y con `impacto.json`, y las pruebas de la pantalla se actualizaron |
+| Revisión editorial de la prosa del TB2 con la *skill* humanizar | Claude Code (Anthropic) | Cada cambio quedó registrado con el pasaje original y su motivo, y los aplicados son los que el autor aceptó; las cifras, las referencias y el alcance de las afirmaciones no se tocaron, y las propuestas que los cambiaban quedaron para su decisión |
 
 Uso de IA generativa en el Trabajo Final
 :::
