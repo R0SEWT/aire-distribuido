@@ -5,14 +5,14 @@ como máximo** con «la presentación de la solución, puntos importantes de su 
 funcionamiento (end to end)», donde **participen todos los integrantes y demuestren conocimiento del
 tema**. Sin video se pierden los 2 puntos de la rúbrica y se afecta el resto.
 
-**Duración objetivo: 5:45** (12 bloques). El tope interno es **5:45**: deja 15 segundos de margen sobre
+**Duración objetivo: 5:58** (12 bloques). El tope interno es **5:45**: deja 15 segundos de margen sobre
 los 6 minutos por si alguien habla más lento. `armar-tb2.sh` lo comprueba y avisa.
 
 | Quién | Bloques | Tiempo | Qué explica |
 |---|---|---|---|
-| **Rody** | 01, 02, 04, 09, 12 | 2:11 | Apertura, arquitectura, el clúster por sockets TCP, el entrenamiento desde la UI y el cierre |
-| **Dayana** | 03, 06, 10 | 1:50 | El dato y el cargador concurrente (y su reproducción en macOS), MongoDB y Redis, el impacto social |
-| **Julio** | 05, 07, 08, 11 | 1:44 | La API coordinadora, la demo de punta a punta, las pruebas (y su corrida en Windows) y el despliegue |
+| **Rody** | 01, 02, 04, 09, 12 | 2:16 | Apertura, arquitectura, el clúster por sockets TCP, el entrenamiento desde la UI y el cierre |
+| **Dayana** | 03, 06, 10 | 1:52 | El dato y el cargador concurrente (y su reproducción en macOS), MongoDB y Redis, el impacto social |
+| **Julio** | 05, 07, 08, 11 | 1:50 | La API coordinadora, la demo de punta a punta, las pruebas (y su corrida en Windows) y el despliegue |
 
 Cada quien explica lo técnico de la parte que construyó o documentó (reporte de participación de la PC3
 y de la PC4): Dayana el dato y las bases, Julio la API (contrato, Postman, latencia) y Rody el clúster.
@@ -80,17 +80,18 @@ supera el estándar de calidad ambiental, el ECA, y con cuánta anticipación se
 ## Bloque 02 · Arquitectura
 
 - Quién: Rody
-- Duración: 0:30
+- Duración: 0:35
 - Cámara: burbuja
 - Pantalla: `remotion Arquitectura | Las cuatro partes del enunciado sobre Docker Compose (docs/diagramas/arquitectura.drawio)`
 - Qué se ve: el diagrama animado: el CSV y el cargador, los nodos, la API coordinadora con MongoDB y
   Redis, y la SPA detrás de Caddy. Cada caja se enciende cuando se nombra.
 
 ```dice
-Son cuatro partes, en Go menos la interfaz. Un cargador concurrente limpia el CSV. Un clúster de nodos
-entrena un K-Means que agrupa cada hora en tres regímenes, bajo, medio y alto, según su PM2,5 y su PM10.
-Y una API coordinadora habla con los nodos por TCP, guarda en MongoDB y Redis y atiende a la SPA en
-React.
+Son cuatro partes: el cargador, el clúster y la API en Go, y la interfaz en React; las cifras de la
+página de impacto las calcula aparte un script de análisis. El cargador, concurrente, limpia el CSV; el
+clúster entrena un K-Means que agrupa cada hora en tres regímenes, bajo, medio y alto, según su PM2,5 y
+su PM10, y la API coordinadora habla con los nodos por TCP, guarda en MongoDB y Redis y atiende a la
+SPA.
 ```
 
 ## Bloque 03 · El dato de OEFA y el cargador concurrente
@@ -148,27 +149,29 @@ WaitGroup espera a todas y los parciales se fusionan en orden de nodo.
 ## Bloque 05 · La API coordinadora
 
 - Quién: Julio
-- Duración: 0:35
+- Duración: 0:39
 - Cámara: burbuja columna
 - Pantalla: `pantalla swagger | Swagger UI en /docs: el contrato docs/api/openapi.yaml, servido por la propia API | parte=0.55`
 - Pantalla: `terminal carga | go run ./cmd/carga: 20 000 pedidos por nivel con 1, 4, 16 y 64 clientes (grabación real contra el Compose)`
 - Qué se ve: Swagger con las rutas y el `POST /api/predicciones` abierto; después la medición de latencia
   en la terminal, con el p99 de cada nivel y «cumple».
 - Cifras: 80 000 pedidos [api_latencia.pedidos_total], 64 clientes [api_latencia.clientes_max], p99 de
-  3,14 ms en el informe [api_latencia.p99_peor] y de 5,9 ms en la corrida grabada (la máquina estaba grabando a
-  la vez: por eso se dice «no pasó de 6»), 0 errores [api_latencia.errores], límite de 100 ms.
+  3,14 ms en el informe [api_latencia.p99_peor] y de 5,9 ms en la corrida grabada; con la laptop ocupada salió
+  entre 13 y 37 ms, por eso se dice «pocos milisegundos, muy por debajo de los 100» y no una cifra que dependa
+  de la corrida, 0 errores [api_latencia.errores], límite de 100 ms.
 
 ```dice
 Soy Julio. La API está hecha con net/http, sin frameworks, con su contrato en OpenAPI y un token JWT por
 rol. Una lectura entra por POST y no pasa por el clúster. La API usa el modelo activo en memoria, asigna
-el régimen, actualiza la media de 24 horas, decide la alerta y manda el nuevo estado por WebSocket. Con
-80 mil pedidos y hasta 64 clientes a la vez, el percentil 99 no pasó de 6 milisegundos.
+el régimen, actualiza la media de 24 horas, decide la alerta comparando esa media con el ECA y manda el
+nuevo estado por WebSocket. Con 80 mil pedidos y hasta 64 clientes a la vez, el percentil 99 se quedó en
+pocos milisegundos, muy por debajo de los 100.
 ```
 
 ## Bloque 06 · MongoDB y Redis
 
 - Quién: Dayana
-- Duración: 0:28
+- Duración: 0:30
 - Cámara: burbuja
 - Pantalla: `terminal bases | Las cinco colecciones de MongoDB y las claves de Redis en el Compose (grabación real)`
 - Qué se ve: `mongosh` contando las cinco colecciones y `redis-cli` con el último estado de una
@@ -182,7 +185,8 @@ el régimen, actualiza la media de 24 horas, decide la alerta y manda el nuevo e
 Guardamos en dos niveles. MongoDB es el persistente: predicciones, entrenamientos, modelos, estaciones y
 eventos del clúster. Redis guarda el último estado de cada estación y el modelo activo. La predicción no
 espera a las bases: va a un canal con búfer y una goroutine por base escribe en lotes. En la prueba de
-carga llegaron las 80 800 predicciones, contando las de calentamiento, sin descartar ninguna.
+carga llegaron a MongoDB y a Redis las 80 800 predicciones, contando las de calentamiento, sin descartar
+ninguna.
 ```
 
 ## Bloque 07 · Demo: ingreso, escenario y tiempo real
@@ -231,8 +235,8 @@ alerta.
 
 ```dice
 Como administrador, lanzo un entrenamiento con los tres nodos. Dura milisegundos, así que la pantalla
-recibe las rondas por el WebSocket y las reproduce: la inercia baja en cada iteración. En Clúster se ven
-los nodos con su latencia, el CPU del coordinador, la latencia de cada ruta y los eventos.
+recibe las rondas por el WebSocket y las reproduce: la inercia baja hasta estabilizarse. En Clúster se
+ven los nodos con su latencia, el CPU del coordinador, la latencia de cada ruta y los eventos.
 ```
 
 ## Bloque 10 · Impacto social
@@ -261,7 +265,7 @@ que el aire esté limpio.
 ## Bloque 11 · Pruebas y despliegue
 
 - Quién: Julio
-- Duración: 0:25
+- Duración: 0:27
 - Cámara: burbuja
 - Pantalla: `terminal pruebas | go test -race -count=1 ./... (grabación real) | parte=0.45 | vel=6`
 - Pantalla: `terminal compose | docker compose up --scale nodo=3, docker compose ps y la salud de la API (grabación real)`
@@ -269,10 +273,10 @@ que el aire esté limpio.
   tres nodos, MongoDB y Redis sanos.
 
 ```dice
-Las pruebas de Go corren con el detector de carreras, guion race, también en la integración continua. En
-Windows comprobé que el cargador da el mismo SHA-256 que en Linux. Docker Compose levanta la interfaz,
-la API, las bases y los nodos, que se escalan con la opción scale. Y está desplegado en aire punto
-rosewt punto dev.
+Las pruebas de Go corren con el detector de carreras, guion race, y, en su versión corta, en la
+integración continua. En Windows comprobé que el cargador da el mismo SHA-256 que en Linux. Docker
+Compose levanta la interfaz, la API, las bases y los nodos, que se escalan con la opción scale. Y está
+desplegado en aire punto rosewt punto dev.
 ```
 
 ## Bloque 12 · Cierre
