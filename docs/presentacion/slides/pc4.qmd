@@ -73,7 +73,7 @@ casi 2,9 millones de filas.
 | Observación (resumida) | Lo que mostramos ahora | Lámina |
 |:--|:--|:-:|
 | No se explica el código Go distribuido: `listen`, `dial`, puertos y patrones | `net.Listen` en el 7070 y el 8080, `Accept` en un bucle, el `DialContext` del nodo; la ronda con su `WaitGroup`; los patrones por su nombre | 7, 8 y 9 |
-| «Incorrecto»: la analogía «los chunks pasan a ser nodos, el `WaitGroup` una barrera a través de la red y el canal una conexión TCP» | La quitamos. Lo literal: **entre procesos, sockets TCP; dentro de cada proceso, goroutines, canales y `WaitGroup`** | 8 |
+| «Incorrecto»: la analogía «los chunks pasan a ser nodos, el `WaitGroup` una barrera a través de la red y el canal una conexión TCP» | La quitamos. Lo que pasa de verdad: **entre procesos, sockets TCP; dentro de cada proceso, goroutines, canales y `WaitGroup`** | 8 |
 | No se explica el código Go de la API ni cómo pasa la petición al clúster | El handler de la predicción, las rutas con sus roles, y los dos caminos: predecir **no** pasa por el clúster; entrenar, sí | 5, 11 y 12 |
 | No se incluyen el Dockerfile ni el docker-compose; no se explica el despliegue | Los dos, con el porqué de cada decisión | 17 |
 | No se ubica en el Kanban la tarea «Diagrama de entidades de MongoDB y Redis» | La tarjeta #76, marcada en la captura y con su enlace | 20 |
@@ -183,7 +183,7 @@ uno a la vez (si no, `409`) y toma K nodos del pool
 
 ::: {.api}
 **API**
-fusiona en orden de nodo; activa el modelo si es el secuencial
+fusiona en orden de nodo; activa el modelo si coincide con el secuencial (≤ 10⁻⁹)
 :::
 
 ::: {.flecha}
@@ -259,9 +259,9 @@ return marcador.DialContext(ctx, "tcp", *coordinador)
 ::: {.lista style="font-size: 0.6em;"}
 - **Topología en estrella**: la API coordina; los nodos no se hablan entre sí. La fusión es una
   suma de parciales, y solo el coordinador la necesita
-- **El nodo llama** (`Dial`): Colab está detrás de NAT, y el firewall de las PC del laboratorio
-  bloquea las conexiones entrantes (abrirlas pide administrador); las de salida pasan. Si pierde la
-  conexión, vuelve a llamar solo
+- **El nodo llama** (`Dial`): el firewall de las PC del laboratorio bloquea las conexiones
+  entrantes (abrirlas pide administrador); las de salida pasan. Si pierde la conexión, vuelve a
+  llamar solo
 - **Un mensaje = una línea de JSON** sobre la conexión TCP (`bufio` + `encoding/json` + `\n`),
   con `SetReadDeadline` y `SetWriteDeadline` para los plazos
 - En el laboratorio, con {{< meta cifras.smoke.nodos >}} PC como nodos y el coordinador fuera de
@@ -275,9 +275,9 @@ return marcador.DialContext(ctx, "tcp", *coordinador)
 [0:50 · Julio] Aquí están los sockets. La API abre dos con net.Listen: el 7070, TCP puro, para los
 nodos, y el 8080 para HTTP. Una goroutine hace Accept en un bucle y cada conexión nueva se atiende
 en su propia goroutine, que espera el HOLA del nodo con un plazo de 5 segundos.
-El nodo es el que marca, con net.Dialer y DialContext hacia api:7070. Lo hicimos así porque Colab
-está detrás de NAT y el firewall de Windows en las PC del laboratorio bloquea las conexiones
-entrantes; las de salida pasan sin pedir nada. Y si el nodo pierde la conexión, vuelve a llamar solo.
+El nodo es el que marca, con net.Dialer y DialContext hacia api:7070. Lo hicimos así porque el
+firewall de Windows en las PC del laboratorio bloquea las conexiones entrantes; las de salida pasan
+sin pedir nada. Y si el nodo pierde la conexión, vuelve a llamar solo.
 La topología es una estrella: los nodos no se hablan entre sí, porque la fusión es una suma de
 parciales y solo el coordinador la necesita. Cada mensaje es una línea de JSON sobre la conexión,
 leída con un bufio.Reader y escrita con un bufio.Writer, con plazos de lectura y escritura del
@@ -475,7 +475,8 @@ El WebSocket también es nuestro, sobre net/http: un hub con canales de alta, ba
 
 ::: {.lista style="font-size: 0.56em; margin-top: 0.5em;"}
 - Contrato OpenAPI 3 en `docs/api/openapi.yaml`: la API lo sirve y Swagger UI lo muestra
-- Sin token, `401`; con un rol que no alcanza, `403`; un segundo entrenamiento a la vez, `409`
+- Sin token, `401`; con un token de usuario en una ruta de admin, `403`; un segundo entrenamiento a
+  la vez, `409`
 - Postman: la colección de `docs/postman/` con sus pruebas, y el Runner con
   {{< meta cifras.datos_prueba.lecturas >}} lecturas de prueba
 :::
@@ -544,7 +545,7 @@ durar, con {{< meta cifras.datos.indices >}} índices.
 ::: {}
 [Redis · {{< meta cifras.datos.claves >}} tipos de clave]{.t}
 
-`estacion:{id}:regimen` (el último de cada estación), `modelo:activo` (arranque en caliente) y
+`estacion:{id}:regimen` (el último de cada estación), `modelo:activo` (para que la API arranque con el último modelo entrenado) y
 `entrenamiento:{id}:punto` (los centroides de la última ronda; todavía no se reanuda desde ahí).
 :::
 
@@ -685,7 +686,7 @@ a api:7070 y no publica ningún puerto. Con --scale nodo=3 se levantan tres nodo
 | API en menos de 100 ms | `cmd/carga`, {{< meta cifras.api_latencia.pedidos_total >}} pedidos, 1 a {{< meta cifras.api_latencia.clientes_max >}} clientes | p99 ≤ {{< meta cifras.api_latencia.p99_max >}} ms; {{< meta cifras.api_latencia.sobre_el_limite >}} sobre el límite |
 | La API de punta a punta | Postman y newman, {{< meta cifras.datos_prueba.lecturas >}} lecturas de prueba | {{< meta cifras.datos_prueba.casos >}} casos, de {{< meta cifras.datos_prueba.estaciones >}} estaciones |
 | Registros en las bases | `mongosh` y `redis-cli` sobre el Compose | la misma predicción en MongoDB y en Redis (lámina 16) |
-| El código, sobre sockets reales | `go test -race -run SobreTCP ./protocolo/` | un coordinador y un nodo sobre TCP en `127.0.0.1` |
+| El código, sobre sockets reales | `go test -race -run SobreTCP ./protocolo/` | pasa: un coordinador y un nodo hablando por TCP real en `127.0.0.1` |
 :::
 
 ::: notes
@@ -712,7 +713,7 @@ ya se vio en una lámina.
 |:-|:--------------------------|:--------------------------------|:-|
 | 1 | Listamos los contenedores (`docker compose ps`) | Todo corre en Docker: la API, MongoDB, Redis y 3 nodos (lámina 17) | Rody |
 | 2 | Abrimos el log de un nodo | El nodo llamó a la API por el puerto 7070: su `Dial` contra el `Listen` de la API (lámina 7) | Julio |
-| 3 | Mandamos una lectura desde Postman | La API responde con el régimen al instante: predecir no pasa por el clúster (lámina 5) | Julio |
+| 3 | Mandamos una lectura desde Postman | La API responde con el régimen en milisegundos (el campo `ms` dice cuánto tardó adentro): predecir no pasa por el clúster (lámina 5) | Julio |
 | 4 | Pedimos un entrenamiento: con el usuario y con el admin | Al usuario la API le responde `403`; al admin, `202`, y en el log del nodo aparecen `CARGAR` e `ITERAR`: entrenar sí reparte el trabajo (láminas 5 y 8) | Julio |
 | 5 | Buscamos esa predicción en MongoDB y en Redis | MongoDB la guardó entera; Redis, como el último estado de la estación (lámina 16) | Dayana |
 :::
@@ -763,7 +764,8 @@ criterio de documentación.
 ::: {}
 [El tablero]{.t}
 
-Una tarjeta por tarea, con su responsable y su estado. Abajo, la tarea que nos observaron.
+Una tarjeta por tarea, con su responsable y su estado. Abajo, la tarjeta #76, la que en la PC4 no
+se encontró.
 :::
 :::
 
@@ -790,10 +792,10 @@ directo a la tarjeta.
 [Lo que nos llevamos de la PC4]{.eyebrow}
 
 ::: {.lista style="font-size: 0.78em;"}
-- Repartir es fácil. Lo difícil es que el resultado no dependa de cómo se repartió: fusionar
-  siempre en el mismo orden. Con 1 nodo, bit a bit; con 4, a 10⁻¹⁵.
-- Un sistema rápido es el que no espera: el modelo en memoria y las bases fuera del camino del
-  pedido.
+- Lo que más costó: que el resultado no dependa de cómo se reparte el trabajo. Se logra fusionando
+  siempre en el mismo orden: con 1 nodo, bit a bit; con 4, a 10⁻¹⁵.
+- La API es rápida porque no espera: el modelo vive en memoria y las bases se escriben después de
+  responder.
 - Contarlo con las palabras de clase: `Listen`, `Dial`, puertos y patrones, no con analogías.
 :::
 
@@ -815,10 +817,10 @@ directo a la tarjeta.
 ::::
 
 ::: notes
-[0:30 · Rody] Tres cosas que nos llevamos de la PC4. Repartir el trabajo es fácil; lo difícil es que
-el resultado no dependa de cómo se repartió, y eso se logra fusionando siempre en el mismo orden: con
-un nodo sale bit a bit, y con cuatro, a 10 a la menos 15. Un sistema rápido es el que no espera: el
-modelo en memoria y las bases de datos fuera del camino del pedido. Y la lección de la nota:
+[0:30 · Rody] Tres cosas que nos llevamos de la PC4. Lo que más costó fue que el resultado no
+dependa de cómo se reparte el trabajo, y eso se logra fusionando siempre en el mismo orden: con un
+nodo sale bit a bit, y con cuatro, a 10 a la menos 15. La API es rápida porque no espera: el modelo
+vive en memoria y las bases se escriben después de responder. Y la lección de la nota:
 contarlo con las palabras de clase, no con analogías.
 En el TB2, la interfaz sobre esta misma API. Gracias; ¿preguntas?
 :::
