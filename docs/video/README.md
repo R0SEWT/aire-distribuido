@@ -6,8 +6,8 @@ de cada integrante.
 ## Video del TB2 (Entregable 3)
 
 Seis minutos como máximo, con la presentación de la solución, su construcción y su funcionamiento de
-punta a punta, y con los tres integrantes. Doce bloques que suman **5:37**: Rody 2:08, Dayana 1:48 y
-Julio 1:41.
+punta a punta, y con los tres integrantes. Doce bloques que suman **5:45**: Rody 2:11, Dayana 1:50 y
+Julio 1:44.
 
 | Archivo | Qué es |
 |---|---|

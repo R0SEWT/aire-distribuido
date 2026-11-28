@@ -5,14 +5,14 @@ como máximo** con «la presentación de la solución, puntos importantes de su 
 funcionamiento (end to end)», donde **participen todos los integrantes y demuestren conocimiento del
 tema**. Sin video se pierden los 2 puntos de la rúbrica y se afecta el resto.
 
-**Duración objetivo: 5:37** (12 bloques). El tope interno es **5:45**: deja 15 segundos de margen sobre
+**Duración objetivo: 5:45** (12 bloques). El tope interno es **5:45**: deja 15 segundos de margen sobre
 los 6 minutos por si alguien habla más lento. `armar-tb2.sh` lo comprueba y avisa.
 
 | Quién | Bloques | Tiempo | Qué explica |
 |---|---|---|---|
-| **Rody** | 01, 02, 04, 09, 12 | 2:08 | Apertura, arquitectura, el clúster por sockets TCP, el entrenamiento desde la UI y el cierre |
-| **Dayana** | 03, 06, 10 | 1:48 | El dato y el cargador concurrente (y su reproducción en macOS), MongoDB y Redis, el impacto social |
-| **Julio** | 05, 07, 08, 11 | 1:41 | La API coordinadora, la demo de punta a punta, las pruebas (y su corrida en Windows) y el despliegue |
+| **Rody** | 01, 02, 04, 09, 12 | 2:11 | Apertura, arquitectura, el clúster por sockets TCP, el entrenamiento desde la UI y el cierre |
+| **Dayana** | 03, 06, 10 | 1:50 | El dato y el cargador concurrente (y su reproducción en macOS), MongoDB y Redis, el impacto social |
+| **Julio** | 05, 07, 08, 11 | 1:44 | La API coordinadora, la demo de punta a punta, las pruebas (y su corrida en Windows) y el despliegue |
 
 Cada quien explica lo técnico de la parte que construyó o documentó (reporte de participación de la PC3
 y de la PC4): Dayana el dato y las bases, Julio la API (contrato, Postman, latencia) y Rody el clúster.
@@ -72,30 +72,31 @@ corchetes). Ninguna es inventada.
 - Cifras: caso 10; ECA de 24 h, 50 µg/m³ de PM2,5 y 100 de PM10 [alerta.eca_pm2_5, alerta.eca_pm10].
 
 ```dice
-Hola, somos Rody Vilchez, Dayana Gómez y Julio Meza. Este es aire-distribuido, para el caso diez: las
-lecturas horarias de calidad del aire de OEFA. La pregunta: en qué estaciones y a qué horas el aire
+Hola, somos Rody Vilchez, Dayana Gómez y Julio Meza, y este es aire-distribuido, el caso diez, con las
+lecturas horarias de calidad del aire de OEFA. La pregunta es en qué estaciones y a qué horas el aire
 supera el estándar de calidad ambiental, el ECA, y con cuánta anticipación se puede avisar.
 ```
 
 ## Bloque 02 · Arquitectura
 
 - Quién: Rody
-- Duración: 0:27
+- Duración: 0:30
 - Cámara: burbuja
 - Pantalla: `remotion Arquitectura | Las cuatro partes del enunciado sobre Docker Compose (docs/diagramas/arquitectura.drawio)`
 - Qué se ve: el diagrama animado: el CSV y el cargador, los nodos, la API coordinadora con MongoDB y
   Redis, y la SPA detrás de Caddy. Cada caja se enciende cuando se nombra.
 
 ```dice
-Son cuatro partes, en Go salvo la interfaz. Un cargador concurrente limpia el CSV. Un clúster de nodos
-entrena un K-Means que agrupa cada hora, por su PM2,5 y PM10, en tres regímenes: bajo, medio y alto. Una
-API coordinadora habla con los nodos por TCP, guarda en MongoDB y Redis y atiende a una SPA en React.
+Son cuatro partes, en Go menos la interfaz. Un cargador concurrente limpia el CSV. Un clúster de nodos
+entrena un K-Means que agrupa cada hora en tres regímenes, bajo, medio y alto, según su PM2,5 y su PM10.
+Y una API coordinadora habla con los nodos por TCP, guarda en MongoDB y Redis y atiende a la SPA en
+React.
 ```
 
 ## Bloque 03 · El dato de OEFA y el cargador concurrente
 
 - Quién: Dayana
-- Duración: 0:41
+- Duración: 0:42
 - Cámara: burbuja arriba
 - Pantalla: `remotion PipelineCargador | El pipeline del cargador (cmd/cargar): bloques por bytes, un pool de workers y la fusión en orden de bloque | parte=0.58`
 - Pantalla: `figura docs/informe/capturas/cargar.png | go run ./cmd/cargar sobre el CSV completo de OEFA: leídas, procesadas y lo que descarta cada regla (captura real de la PC3) | parte=0.24 | crop=0,314,1240,578`
@@ -111,12 +112,12 @@ API coordinadora habla con los nodos por TCP, guarda en MongoDB y Redis y atiend
   [revision.mismos_hashes, revision.ok, revision.chequeos].
 
 ```dice
-Soy Dayana. El dato de OEFA es un CSV de 1,3 gigabytes con 2 millones 883 mil filas. El cargador lo
-parte en bloques de 64 megabytes y manda los índices por un canal a un pool de workers. Cada worker
-limpia su bloque en su propia memoria, sin candados, y un recolector fusiona los parciales en orden de
-bloque. La mitad de las filas se descarta, sobre todo ceros que en OEFA significan «sin dato». El
-resultado es el mismo con cualquier número de workers, y el archivo entero se carga en menos de un
-segundo y medio. Y lo reproduje en una Mac: el mismo SHA-256 que en Linux.
+Soy Dayana. Los datos de OEFA vienen en un CSV de 1,3 gigabytes, con 2 millones 883 mil filas. El
+cargador lo parte en bloques de 64 megabytes y manda sus índices por un canal a un pool de workers. Cada
+worker limpia su bloque en su propia memoria, sin candados, y un recolector fusiona los parciales en
+orden de bloque. Se descarta la mitad de las filas, sobre todo ceros que en OEFA significan «sin dato».
+Con cualquier número de workers el resultado es el mismo, y el archivo entero carga en menos de un
+segundo y medio. Lo reproduje en una Mac, con el mismo SHA-256 que en Linux.
 ```
 
 ## Bloque 04 · El clúster: K-Means distribuido por sockets TCP
@@ -147,7 +148,7 @@ WaitGroup espera a todas y los parciales se fusionan en orden de nodo.
 ## Bloque 05 · La API coordinadora
 
 - Quién: Julio
-- Duración: 0:34
+- Duración: 0:35
 - Cámara: burbuja columna
 - Pantalla: `pantalla swagger | Swagger UI en /docs: el contrato docs/api/openapi.yaml, servido por la propia API | parte=0.55`
 - Pantalla: `terminal carga | go run ./cmd/carga: 20 000 pedidos por nivel con 1, 4, 16 y 64 clientes (grabación real contra el Compose)`
@@ -159,7 +160,7 @@ WaitGroup espera a todas y los parciales se fusionan en orden de nodo.
 
 ```dice
 Soy Julio. La API está hecha con net/http, sin frameworks, con su contrato en OpenAPI y un token JWT por
-rol. Una lectura entra por POST y no pasa por el clúster: la API usa el modelo activo en memoria, asigna
+rol. Una lectura entra por POST y no pasa por el clúster. La API usa el modelo activo en memoria, asigna
 el régimen, actualiza la media de 24 horas, decide la alerta y manda el nuevo estado por WebSocket. Con
 80 mil pedidos y hasta 64 clientes a la vez, el percentil 99 no pasó de 6 milisegundos.
 ```
@@ -167,7 +168,7 @@ el régimen, actualiza la media de 24 horas, decide la alerta y manda el nuevo e
 ## Bloque 06 · MongoDB y Redis
 
 - Quién: Dayana
-- Duración: 0:27
+- Duración: 0:28
 - Cámara: burbuja
 - Pantalla: `terminal bases | Las cinco colecciones de MongoDB y las claves de Redis en el Compose (grabación real)`
 - Qué se ve: `mongosh` contando las cinco colecciones y `redis-cli` con el último estado de una
@@ -178,16 +179,16 @@ el régimen, actualiza la media de 24 horas, decide la alerta y manda el nuevo e
   api_latencia.escrituras_descartadas]; cola de 32 768 [pc4.cola_compose].
 
 ```dice
-Guardamos en dos niveles. MongoDB, el persistente, tiene predicciones, entrenamientos, modelos,
-estaciones y eventos del clúster; Redis, el último estado de cada estación y el modelo activo. La
-predicción no espera a las bases: va a un canal con búfer y una goroutine por base escribe en lotes. En
-la prueba de carga llegaron las 80 800 predicciones, contando el calentamiento, sin descartar ninguna.
+Guardamos en dos niveles. MongoDB es el persistente: predicciones, entrenamientos, modelos, estaciones y
+eventos del clúster. Redis guarda el último estado de cada estación y el modelo activo. La predicción no
+espera a las bases: va a un canal con búfer y una goroutine por base escribe en lotes. En la prueba de
+carga llegaron las 80 800 predicciones, contando las de calentamiento, sin descartar ninguna.
 ```
 
 ## Bloque 07 · Demo: ingreso, escenario y tiempo real
 
 - Quién: Julio
-- Duración: 0:26
+- Duración: 0:27
 - Cámara: burbuja columna
 - Pantalla: `pantalla escenario | La SPA contra el Compose local: ingreso, panel vacío, escenario y el mapa que se llena por WebSocket`
 - Qué se ve: el ingreso; el panel vacío; «cargar el escenario»; el mapa del Perú y la lista que se
@@ -195,9 +196,9 @@ la prueba de carga llegaron las 80 800 predicciones, contando el calentamiento, 
 - Cifras: 48 horas de diciembre de 2021 (spec del frontend, §5.4).
 
 ```dice
-Ahora la interfaz, de punta a punta. Entro con usuario y clave y la API me da el token. Cargo el
-escenario: 48 horas reales de diciembre de 2021, cada lectura un POST. En la API, un hub recibe por
-canales las altas, las bajas y los eventos, y los reparte a cada cliente del WebSocket: por eso el mapa
+Ahora, la interfaz de punta a punta. Entro con usuario y clave y la API me da el token. Cargo el
+escenario, 48 horas reales de diciembre de 2021; cada lectura es un POST. En la API, un hub recibe por
+canales las altas, las bajas y los eventos, y los reparte a cada cliente del WebSocket. Por eso el mapa
 se pinta solo.
 ```
 
@@ -212,8 +213,8 @@ se pinta solo.
 - Cifras: 18 lecturas como mínimo [pc4.minimo_lecturas], ventana de 24 h [pc4.ventana_horas].
 
 ```dice
-En Simulación elijo una estación y un día. Las lecturas se mandan una por una: se ve cómo se
-llena la ventana de 24 horas, cuándo aparece la media, con 18 lecturas, y en qué hora se enciende la
+En Simulación elijo una estación y un día. Las lecturas se mandan una por una, y se ve cómo se llena la
+ventana de 24 horas, cuándo aparece la media, que necesita 18 lecturas, y a qué hora se enciende la
 alerta.
 ```
 
@@ -229,7 +230,7 @@ alerta.
 - Cifras: 44 iteraciones [distribuido.iteraciones].
 
 ```dice
-Como administrador lanzo un entrenamiento con los tres nodos. Dura milisegundos, así que la pantalla
+Como administrador, lanzo un entrenamiento con los tres nodos. Dura milisegundos, así que la pantalla
 recibe las rondas por el WebSocket y las reproduce: la inercia baja en cada iteración. En Clúster se ven
 los nodos con su latencia, el CPU del coordinador, la latencia de cada ruta y los eventos.
 ```
@@ -249,18 +250,18 @@ los nodos con su latencia, el CPU del coordinador, la latencia de cada ruta y lo
   por hora, en 10 distritos [impacto.alcance].
 
 ```dice
-¿Y para qué sirve? De 64 748 horas-estación con media de 24 horas, 1 184 superaron el ECA; la misma hora
-en dos estaciones cuenta dos veces. Cada estación muestra la población de su distrito como contexto, sin
-sumarla. En los 30 episodios sobre el ECA, la lectura horaria ya había pasado el umbral una mediana de
-20 horas antes; pero se prende y se apaga, y seguida llevaba apenas una hora. Es una descripción, no un
-pronóstico. Y solo 17 de las 33 estaciones miden PM por hora: donde no se mide, no se puede afirmar que
-el aire esté limpio.
+¿Y para qué sirve? De 64 748 horas-estación con media de 24 horas, 1 184 superaron el ECA, contando dos
+veces la misma hora en dos estaciones. Cada estación muestra la población de su distrito como contexto,
+sin sumarla. En los 30 episodios sobre el ECA, la lectura horaria ya había pasado el umbral una mediana
+de 20 horas antes, pero se prende y se apaga: seguida, llevaba apenas una hora. Es una descripción, no
+un pronóstico. Y solo 17 de las 33 estaciones miden PM por hora: donde no se mide, no se puede afirmar
+que el aire esté limpio.
 ```
 
 ## Bloque 11 · Pruebas y despliegue
 
 - Quién: Julio
-- Duración: 0:24
+- Duración: 0:25
 - Cámara: burbuja
 - Pantalla: `terminal pruebas | go test -race -count=1 ./... (grabación real) | parte=0.45 | vel=6`
 - Pantalla: `terminal compose | docker compose up --scale nodo=3, docker compose ps y la salud de la API (grabación real)`
@@ -268,9 +269,9 @@ el aire esté limpio.
   tres nodos, MongoDB y Redis sanos.
 
 ```dice
-Las pruebas de Go corren con el detector de carreras, guion race, también en la integración continua. Y
-en Windows comprobé que el cargador da el mismo SHA-256 que en Linux. Docker Compose levanta la
-interfaz, la API, las bases y los nodos, que se escalan con scale. Y está desplegado en aire punto
+Las pruebas de Go corren con el detector de carreras, guion race, también en la integración continua. En
+Windows comprobé que el cargador da el mismo SHA-256 que en Linux. Docker Compose levanta la interfaz,
+la API, las bases y los nodos, que se escalan con la opción scale. Y está desplegado en aire punto
 rosewt punto dev.
 ```
 
