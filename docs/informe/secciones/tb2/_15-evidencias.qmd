@@ -51,7 +51,7 @@ Cada instrucción tiene una razón:
   saca las rutas de la máquina que compiló.
 - **`FROM gcr.io/distroless/static-debian12:nonroot` y `USER nonroot:nonroot`.** La imagen final no
   tiene shell ni gestor de paquetes y corre con un usuario sin privilegios: si alguien tomara el
-  proceso, no tendría con qué seguir. Por eso la comprobación de salud de la API es la propia API.
+  proceso, no tendría un shell ni herramientas a mano. Por eso la comprobación de salud de la API es la propia API.
 - **`WORKDIR /app` y lo que se copia ahí.** Lo que la API lee al arrancar (la receta del K-Means,
   el modelo sembrado, la ficha de estaciones y el contrato OpenAPI), con las mismas rutas relativas
   que en el repositorio. Los datos no van en la imagen: se montan.

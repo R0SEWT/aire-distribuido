@@ -4,11 +4,11 @@
 
 ## Objetivo general
 
-Construir en Go un sistema de alertas de calidad del aire sobre las lecturas de la red de OEFA: un
+Construir un sistema de alertas de calidad del aire sobre las lecturas de la red de OEFA, en Go: un
 cargador concurrente que las limpie y estandarice, un K-Means que las agrupe en niveles de
-contaminación entrenado en un clúster de nodos, una API que coordine ese clúster, asigne cada
+contaminación entrenado en un clúster de nodos y una API que coordine ese clúster, asigne cada
 lectura nueva a su nivel en menos de 100 milisegundos y diga si la estación supera el ECA, con sus
-datos en MongoDB y Redis, y una interfaz web que muestre en tiempo real el estado de cada estación,
+datos en MongoDB y Redis; y una interfaz web en React que muestre en tiempo real el estado de cada estación,
 el entrenamiento y el clúster, y responda la pregunta de impacto social con datos reales; todo
 desplegado con Docker Compose.
 

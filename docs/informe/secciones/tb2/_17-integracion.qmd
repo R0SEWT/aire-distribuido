@@ -126,10 +126,11 @@ del WebSocket. Los tokens van tapados.
 - **El puerto de los nodos no tiene autenticación ni cifrado.** Nunca se publica en el despliegue;
   en el laboratorio, los mensajes entre los PC y el coordinador viajaron en claro por la red del
   aula. Un nodo malicioso podría mandar parciales falsos: la compuerta del modelo, que compara con el
-  K-Means secuencial antes de activar, impide que llegue a predecir (@sec-coordinador).
+  K-Means secuencial antes de activar, impide que un modelo que se aparte del secuencial más allá
+  de la tolerancia llegue a predecir (@sec-coordinador).
 - **No hay un límite de pedidos.** Ni `POST /api/auth/token` ni las predicciones tienen un tope
-  por cliente: nada frena a quien pruebe claves una tras otra, salvo la comparación en tiempo
-  constante, que no las delata. En una máquina pública convendría un límite en Caddy o en la API.
+  por cliente: nada frena a quien pruebe claves una tras otra. La comparación en tiempo constante
+  evita que el tiempo de respuesta las delate, pero no limita los intentos. En una máquina pública convendría un límite en Caddy o en la API.
 - **Un token no se puede revocar antes de que venza.** Dura {{< meta cifras.tb2.jwt_duracion >}}; salir
   de la interfaz lo borra del navegador, no del servidor.
 - **Swagger UI se carga de un CDN.** La política de `/docs` lo acota a una versión y un script, pero

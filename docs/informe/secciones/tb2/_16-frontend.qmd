@@ -221,7 +221,7 @@ Captura real de pantalla: el resultado de un entrenamiento terminado, con el mod
 #### Clúster
 
 Solo para administradores; es el panel de administración que pide el enunciado, con sus cuatro
-métricas, cada una con su nombre verdadero:
+métricas, cada una llamada por lo que mide:
 
 - **Número de nodos**: los nodos del pool, con su nombre, su dirección, sus workers, su latencia (la
   del último `PING`) y si están libres.

@@ -114,7 +114,8 @@ API y por el Caddy de la interfaz, que es el que sigue el navegador. Con
 {{< meta cifras.frontend.clientes_max >}} clientes a la vez, el percentil 99 fue de
 {{< meta cifras.frontend.p99_directa_max >}} ms directo y de {{< meta cifras.frontend.p99_caddy_max >}}
 ms por Caddy, con {{< meta cifras.frontend.errores >}} errores y {{< meta cifras.frontend.sobre_limite >}}
-pedidos sobre el límite: pasar por el servidor web suma unos milisegundos y deja el margen intacto.
+pedidos sobre el límite: pasar por el servidor web suma unos milisegundos, y el percentil 99 sigue muy por debajo de los
+100 ms.
 
 {{< include generado/tablas/latencia_tb2.md >}}
 
@@ -233,8 +234,9 @@ tiene dos caras:
 
 {{< include generado/tablas/impacto_anticipacion.md >}}
 
-La respuesta, entonces: las lecturas horarias y el régimen alto **anuncian** casi todos los
-episodios con horas de margen, pero como alerta producirían más falsas alarmas que avisos útiles. El
+La respuesta, entonces: las lecturas horarias y el régimen alto **anuncian** los
+{{< meta cifras.impacto.episodios >}} episodios con al menos {{< meta cifras.impacto.min_horaria >}} y
+{{< meta cifras.impacto.min_regimen >}} horas de margen, respectivamente, pero como alerta producirían más falsas alarmas que avisos útiles. El
 sistema avisa con la media de 24 horas en el momento en que cruza y muestra el régimen de cada
 lectura como contexto, no como pronóstico. Es una medida descriptiva sobre las mismas lecturas con
 que se entrenó el modelo: no hay una partición en el tiempo ni un reentrenamiento sin fugas, que era
