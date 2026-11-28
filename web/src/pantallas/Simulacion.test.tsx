@@ -119,6 +119,43 @@ describe('Simulación', () => {
     expect(lecturasVistas(ESTACION)).toEqual([])
   })
 
+  // Antes de arrancar se vuelve a pedir el estado. Si la sesión termina con ese
+  // pedido en viaje («Salir», vencimiento, un 401), la corrida no es de nadie: no
+  // arranca, ni siquiera si ya se había avisado que el sistema no estaba limpio.
+  it.each([
+    { caso: 'con el sistema limpio', estados: [], boton: 'Simular este día' },
+    {
+      caso: 'después del aviso de sistema no limpio',
+      estados: [estadoDe('CA-HUA-01', '2022-03-05T10:00:00-05:00')],
+      boton: 'Simular este día de todos modos',
+    },
+  ])('si la sesión termina mientras se vuelve a pedir el estado, la corrida no arranca ($caso)', async ({ estados, boton }) => {
+    // Hasta cuándo se retiene GET /api/regimenes: los pedidos al abrir la pantalla pasan sin esperar.
+    const retener: { hasta?: Promise<void> } = {}
+    const api = apiDePrueba({ estados, alPedirEstados: () => retener.hasta })
+    const simulador = montar('usuario')
+    const iniciar = vi.spyOn(simulador, 'iniciar')
+    await screen.findByLabelText('Estación y día')
+    await elegirDia('CA-HUA-01-2021-12-20')
+    const empezar = await screen.findByRole('button', { name: boton })
+
+    // El refresco del estado queda en viaje hasta que la prueba lo suelte.
+    const suelta = puerta()
+    retener.hasta = suelta.cerrada
+    const pedidosDeEstado = () => api.pedidos.filter((p) => p === 'GET /api/regimenes').length
+    const antes = pedidosDeEstado()
+    await userEvent.click(empezar)
+    await waitFor(() => expect(pedidosDeEstado()).toBeGreaterThan(antes))
+
+    // «Salir» con el pedido en viaje; la respuesta llega cuando la sesión ya no existe.
+    act(() => cerrarSesion('salir'))
+    suelta.abrir()
+    await act(() => new Promise((r) => setTimeout(r, 50)))
+
+    expect(iniciar).not.toHaveBeenCalled()
+    expect(api.lecturas).toEqual([])
+  })
+
   it('si no se pueden leer las series, lo dice y no deja la pantalla en blanco', async () => {
     apiDePrueba({ series: null })
 
