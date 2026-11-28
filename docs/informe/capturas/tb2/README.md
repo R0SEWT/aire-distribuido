@@ -140,12 +140,13 @@ podría servir esta información».
 ### `kanban/`
 
 Tomadas el 28/11/2026 con Playwright, sin sesión iniciada (el proyecto es público), desde la vista de tablero que
-GitHub arma con `?layout=board`, sin guardar ninguna vista en el proyecto.
+GitHub arma con `?layout=board`, sin guardar ninguna vista en el proyecto. Son posteriores a la puesta al día del
+tablero de ese mismo día, en que se cerraron y pasaron a Done las tarjetas ya resueltas.
 
 | Archivo | Qué muestra |
 |---|---|
-| `tablero.png` | El proyecto entero en vista de tablero: Todo, In Progress y Done con sus totales (<https://github.com/users/R0SEWT/projects/8/views/1?layout=board>) |
-| `tarjetas-tb2.png` | Solo las tarjetas del TB2, filtradas por su prefijo (`&filterQuery=TB2`): las 18, por estado |
+| `tablero.png` | El proyecto entero en vista de tablero, con sus totales: Todo 0, In Progress 3, Done 92 (<https://github.com/users/R0SEWT/projects/8/views/1?layout=board>) |
+| `tarjetas-tb2.png` | Solo las 18 tarjetas del TB2, filtradas por su prefijo (`&filterQuery=TB2`): 15 en Done y 3 en In Progress (#103, informe; #104, video; #105, entrega) |
 
 ### `seguridad/`
 

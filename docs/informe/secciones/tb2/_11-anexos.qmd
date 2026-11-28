@@ -70,7 +70,7 @@ muestra solo las tarjetas del TB2, filtradas por su prefijo «TB2»:
 
 ![El tablero Kanban del proyecto en vista de tablero: las columnas Todo, In Progress y Done con sus totales](capturas/tb2/kanban/tablero.png){#fig-kanban-tb2 width=16cm}
 
-![Las tarjetas del TB2 en el tablero, filtradas por «TB2»: las que quedan por hacer y las terminadas, cada una con su número](capturas/tb2/kanban/tarjetas-tb2.png){#fig-kanban-tb2-tarjetas width=11cm}
+![Las tarjetas del TB2 en el tablero, filtradas por «TB2»: las terminadas y las tres que siguen en curso hasta la entrega (el informe, el video y la entrega misma), cada una con su número](capturas/tb2/kanban/tarjetas-tb2.png){#fig-kanban-tb2-tarjetas width=11cm}
 
 La @fig-kanban-pc4 y la @fig-kanban son el mismo tablero al entregar la PC4 y la PC3.
 
