@@ -2,6 +2,7 @@
 // ventana de 24 horas: qué se manda y en qué orden, la pausa, un error a mitad
 // de camino, la comparación con lo esperado y el aviso de sistema no limpio.
 
+import { QueryObserver } from '@tanstack/react-query'
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -133,6 +134,9 @@ describe('Simulación', () => {
     // Hasta cuándo se retiene GET /api/regimenes: los pedidos al abrir la pantalla pasan sin esperar.
     const retener: { hasta?: Promise<void> } = {}
     const api = apiDePrueba({ estados, alPedirEstados: () => retener.hasta })
+    // El refresco que espera empezar() es la señal de que terminó. Se espía antes de montar: cada
+    // observador de consultas se queda con su refetch al crearse.
+    const refrescos = vi.spyOn(QueryObserver.prototype, 'refetch')
     const simulador = montar('usuario')
     const iniciar = vi.spyOn(simulador, 'iniciar')
     await screen.findByLabelText('Estación y día')
@@ -144,13 +148,20 @@ describe('Simulación', () => {
     retener.hasta = suelta.cerrada
     const pedidosDeEstado = () => api.pedidos.filter((p) => p === 'GET /api/regimenes').length
     const antes = pedidosDeEstado()
+    const refrescosAntes = refrescos.mock.calls.length
     await userEvent.click(empezar)
     await waitFor(() => expect(pedidosDeEstado()).toBeGreaterThan(antes))
+    expect(refrescos.mock.calls).toHaveLength(refrescosAntes + 1)
+    const refresco = refrescos.mock.results.at(-1)!.value as Promise<unknown>
 
     // «Salir» con el pedido en viaje; la respuesta llega cuando la sesión ya no existe.
     act(() => cerrarSesion('salir'))
     suelta.abrir()
-    await act(() => new Promise((r) => setTimeout(r, 50)))
+    // Sin plazos fijos: empezar() espera este mismo refresco y se anotó antes, así que cuando esta espera
+    // vuelve su continuación ya corrió entera, arrancara o no el simulador.
+    await act(async () => {
+      await refresco
+    })
 
     expect(iniciar).not.toHaveBeenCalled()
     expect(api.lecturas).toEqual([])
