@@ -43,7 +43,7 @@ que no repite el error.
 PM2,5/PM10, y con cuánta anticipación eso avisa de un episodio que supera el ECA? Es para las personas con enfermedades respiratorias que viven junto
 a una actividad que OEFA fiscaliza. El enunciado pone una casi igual entre sus ejemplos de impacto
 social («¿cuándo se disparará la contaminación del aire para alertar a personas con enfermedades
-respiratorias?»), elegida con una criba sobre el dato entre nueve candidatas.
+respiratorias?»). La elegimos con una criba sobre el dato entre nueve candidatas.
 
 *Dónde:* `docs/specs/2026-10-31-preguntas-candidatas.md` · *Quién:* Rody · *Lámina:* 3
 
@@ -75,8 +75,8 @@ entre redes en el TB2 y no se hizo: el informe lo dice entre lo que quedó sin r
 **Respuesta.** Porque OEFA marca con 0 lo que no midió: el 26,4 % de las filas son días enteros en
 0, y si se tomaran como aire limpio diluirían los episodios. Además hay filas sin valor (una
 plantilla de 2022), promedios diarios o móviles que no son horarios y gases repetidos en dos
-unidades. Cada descarte queda contado por regla en el reporte, y una auditoría independiente en
-pandas rehízo la limpieza: 40 de 40 chequeos sin diferencias.
+unidades. Cada descarte queda contado por regla en el reporte, y una segunda implementación, en
+pandas, rehízo la limpieza: 40 de 40 chequeos sin diferencias.
 
 *Dónde:* `datos/doc.go` (la cascada de reglas), `configs/limpieza.json` · *Quién:* Dayana ·
 *Lámina:* 5, 6 y el respaldo de reglas
@@ -104,7 +104,7 @@ que el sistema pronostique.
 **Respuesta.** Es un pipeline productor–consumidor. `trabajos` lleva los índices de bloque del
 productor a los W workers; `resultados` lleva el parcial de cada bloque al recolector; `enVuelo`
 es un canal con búfer de 2W que hace de semáforo, para que no haya más de 2W bloques leídos sin
-fusionar (la lectura no acumula más de 2W bloques en memoria). Un `WaitGroup` cierra `resultados` cuando terminan
+fusionar. Un `WaitGroup` cierra `resultados` cuando terminan
 los workers.
 
 *Dónde:* `datos/pipeline.go:29-31` · *Quién:* Julio · *Lámina:* 11
@@ -187,7 +187,7 @@ administrador), mientras que las de salida pasan. Si pierde la conexión, vuelve
 suma de parciales que solo necesita el coordinador: los nodos no tienen nada que decirse. En clase
 vimos otras topologías, el anillo de la papa caliente y el P2P de Agrawala, donde los procesos se
 pasan un token o compiten por un recurso; aquí no hay token que circule ni recurso que excluir: cada
-ronda es una reducción (una suma) y la estrella la hace en un solo salto. Y la medimos: con 4 PC del
+ronda es una reducción (una suma) y la estrella la hace en un solo salto. Y medimos lo que cuesta: con 4 PC del
 laboratorio, una ronda de `PING` a todos a la vez, sin cálculo (`cmd/smoke`), tarda 0,515 ms de
 mediana: es lo que la barrera paga en red en cada iteración.
 
@@ -420,8 +420,8 @@ umbral apareció 20 h antes del cruce (mediana; cuartiles 16,2 a 22,0 h), y la p
 régimen alto del K-Means, 18 h antes. Pero justo antes del cruce la señal estuvo encendida solo 1 h
 seguida: las señales van y vienen. Y el régimen alto acierta el 35 % de las veces que suena
 (precisión) y detecta el 44 % de las horas-estación sobre el ECA (cobertura). Por eso la alerta
-compara la media de 24 h con los valores de referencia del ECA y el régimen se muestra como dato. No
-es una predicción, ni garantiza que las mediciones no tengan errores.
+compara la media de 24 h con los valores de referencia del ECA y el régimen se muestra como dato. Tampoco
+garantiza que las mediciones no tengan errores.
 
 *Dónde:* `reports/impacto.json` (`anticipacion`, `senales`), `ventana/ventana.go:67` (`Alerta`) ·
 *Quién:* Dayana · *Lámina:* 29
@@ -433,8 +433,8 @@ puestas donde OEFA fiscaliza, no donde vive la gente: una zona sin estación no 
 limpio. Solo 17 miden PM2,5 y PM10 por hora; las otras 16 no entran en ninguna cifra. Muchas son
 campañas de semanas y los datos son de 2018 a 2022: la UI dice «último estado recibido», nunca
 «ahora». El contraste con SENAMHI Lima, previsto para el TB2, no se hizo. Y con 65 873 filas
-repartir no acelera: la ronda por la red cuesta lo mismo que una
-iteración en una máquina; el clúster se justifica con más datos.
+repartir no acelera: la ronda por la red cuesta casi lo mismo que una
+iteración en una máquina (0,515 frente a 0,551 ms); el clúster se justifica con más datos.
 
 *Dónde:* `reports/impacto.json` (`alcance`), `reports/eda_criba.md` · *Quién:* Rody · *Lámina:* 30
 y el respaldo «Cuándo conviene repartir»
@@ -445,7 +445,7 @@ Por si preguntan fuera del sistema; no son las más probables.
 
 - **Git Flow.** `develop` es la rama por defecto; cada cambio va en `feature/*` con una PR a
   `develop`; cada entrega sale de `release/pc3`, `release/pc4` y `release/tb2` con una PR a `main`
-  y un tag (`pc3`, `pc3.1`, `pc4`). El CI corre `go test -race`, `go vet`, `gofmt` y, para la UI,
+  y un tag (`pc3`, `pc3.1`, `pc4`, `tb2`). El CI corre `go test -race`, `go vet`, `gofmt` y, para la UI,
   lint, pruebas y build.
 - **¿Por qué hay Python? ¿Por qué el impacto lo calcula Python?** El sistema (cargador, K-Means,
   nodos y API) es Go, y también todo lo que se calcula en línea: la media de 24 h, la alerta y la

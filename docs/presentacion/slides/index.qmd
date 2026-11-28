@@ -43,11 +43,11 @@ filas de lecturas de {{< meta cifras.limpieza.n_estaciones >}} estaciones, en un
 :::
 
 ::: notes
-[0:20 · Rody, todavía en la portada, la lámina anterior; al terminar, avanza] Buenas. Somos el Equipo 4: Dayana, Julio y yo, Rody. Caso 10, calidad
+[0:20 · Rody, todavía sobre la portada (la lámina anterior); después avanza] Buenas. Somos el Equipo 4: Dayana, Julio y yo, Rody. Caso 10, calidad
 del aire. Los puntos de la portada son las estaciones de OEFA en su posición real.
-[0:25 · Rody] OEFA, el organismo que fiscaliza a las actividades que contaminan, mide el aire junto
-a ellas: casi 2,9 millones de filas, una por estación, parámetro y hora, de 33 estaciones, de 2018
-a 2022, en un CSV de 1,3 GB. Más de un millón de registros, como pide el enunciado.
+[0:25 · Rody] OEFA fiscaliza las actividades que contaminan y mide el aire junto a
+ellas. Su CSV pesa 1,3 GB: casi 2,9 millones de filas, una por estación, parámetro y hora, de 33
+estaciones, entre 2018 y 2022. Más de un millón de registros, como pide el enunciado.
 [clic] Y la pregunta de fondo: ¿qué aire se respira al lado de una mina, una fundición o una zona
 de ladrilleras?
 :::
@@ -82,7 +82,7 @@ PM10, y con cuánta anticipación eso avisa de un episodio que supera el ECA, el
 [clic] La PC3 respondió el dónde y el cuándo; la PC4 construyó el clúster y la API; hoy, el TB2
 cierra con el mapa, las alertas en tiempo real y la anticipación medida.
 [clic] Y la alerta es para quien más la necesita: las personas con enfermedades respiratorias.
-El ECA, el estándar peruano, fija los valores de referencia para la media de 24 horas: 50 µg/m³ de
+El ECA fija los valores de referencia para la media de 24 horas: 50 µg/m³ de
 PM2,5 y 100 de PM10.
 :::
 
@@ -300,7 +300,7 @@ WebSocket · MongoDB · Redis
 :::
 
 ::: notes
-[0:40 · Rody] Para que quede claro qué pasa con un pedido, dos caminos.
+[0:40 · Rody] Un pedido puede tomar dos caminos.
 Arriba, una predicción: la SPA manda una lectura con su token; el Caddy la pasa a la API; la API
 valida el token y el rol, clasifica la lectura con el modelo que tiene en memoria, actualiza la
 media de 24 horas de esa estación, también en memoria, y responde. La predicción NO pasa por el
@@ -372,8 +372,8 @@ con 1 worker o con 12, lo comprobamos con su sha256. Un canal con búfer de 2W h
 mucho 2W bloques leídos sin fusionar.
 Con 12 workers, 4,94 veces más rápido. No es 12: las fases seriales son el 8,3 % del tiempo, pero
 Karp-Flatt da una fracción serial efectiva del 13 %; la diferencia es coordinar, y que el CSV de
-1,3 GB da pocos bloques de 64 MiB para 12 workers. En Windows lo medimos: con bloques más chicos,
-el cargador tarda menos. Y lo medimos también en Windows, en una máquina de 32 CPU: 4,81 veces con 12 workers.
+1,3 GB da pocos bloques de 64 MiB para 12 workers. Lo medimos también en Windows, en una máquina
+de 32 CPU: 4,81 veces con 12 workers, y con bloques más chicos el cargador tarda menos.
 :::
 
 ## Parte B: el K-Means en un worker pool
@@ -394,8 +394,8 @@ solo lectura durante la iteración: por eso el bucle no necesita Mutex.
 La barrera es un sync.WaitGroup: espera los parciales de todos los chunks, y recién entonces
 Fusionar los suma en orden de chunk, nunca en el de llegada. La suma en coma flotante no es
 asociativa: en el orden de llegada, dos corridas iguales podrían dar números distintos.
-Así no hay condiciones de carrera en la actualización de los centroides, que es lo que pide el
-enunciado: Actualizar corre en una sola goroutine, después de la barrera, y los workers ven los
+Así no hay condiciones de carrera al actualizar los centroides, como pide el enunciado.
+Actualizar corre en una sola goroutine, después de la barrera, y los workers ven los
 centroides nuevos porque los reciben después por el canal. El detector de carreras, go test -race,
 no encuentra ninguna en cada push.
 (Clic en W = 1 para comparar.)
@@ -700,8 +700,8 @@ El WebSocket también es nuestro, sobre net/http: un hub con canales de alta, ba
 escala es logarítmica: con 64 clientes, el 99 % de los pedidos responde en 3,1 milisegundos, más de
 30 veces por debajo del límite de 100. Ninguno pasó el límite, ninguno falló, y en esa corrida las
 colas no descartaron ninguna predicción: MongoDB las insertó todas, y Redis, que guarda solo el
-último régimen de cada estación, las procesó todas. Ojo: si una cola se llenara, la API descartaría y
-lo contaría, pero el pedido no espera.
+último régimen de cada estación, las procesó todas. Si una cola se llenara, la API descartaría y
+lo contaría; el pedido no espera.
 :::
 
 ## MongoDB persiste, Redis es la caché
@@ -743,7 +743,7 @@ una base lenta no frena a la otra ni al pedido.
 [0:40 · Dayana] Dos niveles de almacenamiento, como pide el enunciado. MongoDB guarda lo que tiene
 que durar: el catálogo de estaciones, cada predicción, los modelos, el historial de entrenamientos
 con sus rondas y las altas y bajas de los nodos.
-Redis es la caché: guarda lo que se lee rápido: el último régimen de cada estación, que es lo que pinta el mapa;
+Redis es la caché, lo que se lee rápido: el último régimen de cada estación, que es lo que pinta el mapa;
 una copia del modelo activo, para que la API arranque con el último entrenado; y los centroides de la
 última ronda de un entrenamiento, aunque todavía no se reanuda desde ahí.
 La API escribe con una goroutine y una cola por base: si una se pone lenta, no frena a la otra ni al
@@ -968,8 +968,8 @@ la media superó los valores del ECA: el 1,8 %, en 30 episodios de 8 estaciones.
 Pero el promedio esconde lo importante: depende de la actividad que vigila la estación. Junto a la
 refinería de zinc de Cajamarquilla y a las ladrilleras de Huachipa, en Lurigancho, Lima, en la mayoría de las horas-estación medidas la media superó el
 ECA: 585 de 879. En las minas y la agroindustria, menos del 1 %.
-Una advertencia honesta: esas estaciones de Lima midieron pocas semanas, y la población del
-distrito es contexto, no gente expuesta: vivir en el distrito no es haber respirado ese aire.
+Dos límites. Esas estaciones de Lima midieron pocas semanas. Y la población del distrito es
+contexto, no gente expuesta: vivir en el distrito no es haber respirado ese aire.
 :::
 
 ## ¿Con cuánta anticipación?
@@ -1016,11 +1016,11 @@ primera lectura horaria sobre el umbral apareció, en la mediana, 20 horas antes
 de las veces que suena.
 [clic] Y la cota baja: justo antes del cruce, la señal estuvo encendida una hora seguida, en la
 mediana. Las señales van y vienen. Por eso la alerta compara la media de 24 horas con los valores de
-referencia del ECA, y las señales horarias, como el régimen, se muestran como dato. Ojo: no es una
+referencia del ECA, y las señales horarias, como el régimen, se muestran como dato. No es una
 predicción, ni garantiza que las mediciones no tengan errores.
-Lo decimos claro: es una descripción dentro de la muestra, sobre los mismos datos del
-entrenamiento, no una evaluación con datos nuevos. La PC3 había diseñado una evaluación con
-partición temporal y dos referencias ingenuas, y no la hicimos. No es un pronóstico.
+Es una descripción dentro de la muestra, sobre los mismos datos del entrenamiento, no una
+evaluación con datos nuevos: la PC3 había diseñado una evaluación con partición temporal y dos
+referencias ingenuas, y no la hicimos.
 :::
 
 ## Lo que este sistema no puede decir
