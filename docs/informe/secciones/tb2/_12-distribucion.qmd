@@ -430,7 +430,7 @@ solicitud de cambios #52 del repositorio, sin fusionar; aquí solo están sus re
 evidencias.
 :::
 
-La pregunta que quedó abierta arriba es cuándo conviene de verdad repartir. Con el K-Means sobre el
+La pregunta que quedó abierta arriba es cuándo conviene repartir. Con el K-Means sobre el
 gold la respuesta es «con esta tabla, no»; hacía falta una carga en la que el cómputo de cada nodo
 pesara mucho más que la red. El {{< meta cifras.mapa.fecha >}} se probó una: entrenar una red
 convolucional de {{< meta cifras.mapa.parametros_millones >}} millones de parámetros
@@ -439,7 +439,7 @@ cada uno con una {{< meta cifras.mapa.gpu >}} de {{< meta cifras.mapa.vram_gb >}
 parte de una línea de trabajo (estimar el material particulado donde no hay estación) que quedó fuera
 del sistema entregado, y de la que este informe no presenta ningún resultado sobre datos reales.
 
-Lo que importa aquí es la coordinación, y esa parte **sí es Go**: el coordinador reparte los datos
+Aquí interesa la coordinación, y esa parte **sí es Go**: el coordinador reparte los datos
 entre los nodos, sincroniza cada ronda con la misma barrera con plazo del K-Means y promedia los
 pesos en orden de nodo. El esquema es *local SGD*, el promedio de pesos que usa el aprendizaje
 federado [@mcmahan2017]: en vez de sincronizar el gradiente en cada lote,

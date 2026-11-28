@@ -287,7 +287,7 @@ pruebas.
 
 ![Tabla 3 de la Resolución Ministerial N.° 181-2016-MINAM: cálculo del Índice de Calidad del Aire para PM10 y PM2,5 en promedio de 24 horas, con el intervalo de concentraciones de cada banda. Captura del PDF oficial [@minam2016inca]](capturas/normas/inca-rm-181-2016-minam.png){#fig-norma-inca width=13cm}
 
-La separación no es un gusto: se midió sobre el gold antes de decidirla (@tbl-alerta).
+La separación se decidió después de medir sobre el gold (@tbl-alerta).
 
 {{< include generado/tablas/alerta_24h.md >}}
 

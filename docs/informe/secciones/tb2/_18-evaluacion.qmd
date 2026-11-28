@@ -114,7 +114,8 @@ API y por el Caddy de la interfaz, que es el que sigue el navegador. Con
 {{< meta cifras.frontend.clientes_max >}} clientes a la vez, el percentil 99 fue de
 {{< meta cifras.frontend.p99_directa_max >}} ms directo y de {{< meta cifras.frontend.p99_caddy_max >}}
 ms por Caddy, con {{< meta cifras.frontend.errores >}} errores y {{< meta cifras.frontend.sobre_limite >}}
-pedidos sobre el límite: pasar por el servidor web suma unos milisegundos y deja el margen intacto.
+pedidos sobre el límite: pasar por el servidor web suma unos milisegundos, y el percentil 99 sigue muy por debajo de los
+100 ms.
 
 {{< include generado/tablas/latencia_tb2.md >}}
 
@@ -168,8 +169,8 @@ las estaciones en las semanas en que midieron, no la exposición de la població
 **Dónde y junto a qué.** Las horas-estación sobre el ECA no se reparten: se concentran en
 {{< meta cifras.impacto.estaciones_con_horas >}} de las {{< meta cifras.impacto.estaciones_pm >}}
 estaciones, y en las otras {{< meta cifras.impacto.estaciones_sin_horas >}} no se registraron
-superaciones en las medias calculables del periodo en que midieron (@tbl-impacto-estaciones). Lo que importa es leer cada fila con su periodo, porque la unidad honesta
-es la estación, que vigila una actividad:
+superaciones en las medias calculables del periodo en que midieron (@tbl-impacto-estaciones). Cada
+fila se lee con su periodo, porque la unidad honesta es la estación, que vigila una actividad:
 
 - `{{< meta cifras.impacto.top1_estacion >}}`, junto a un {{< meta cifras.impacto.top1_tipo >}} en
   {{< meta cifras.impacto.top1_distrito >}}, tiene la mayor cantidad de horas con la media sobre el ECA
@@ -217,7 +218,7 @@ Captura real de pantalla: la sección «¿Sirve la alerta?» de la página de im
 **¿Con cuánta anticipación?** Sobre los {{< meta cifras.impacto.episodios >}} episodios del gold (cada
 vez que la media de una estación pasa a superar el ECA sin haberlo superado en las 24 horas
 anteriores), la @tbl-impacto-anticipacion mide cuánto antes se encendió cada señal. La respuesta
-tiene dos caras, y hay que decir las dos:
+tiene dos caras:
 
 - **El régimen alto apareció antes en todos los episodios.** En los
   {{< meta cifras.impacto.episodios >}}, una lectura del régimen que excede el ECA ya estaba dentro de
@@ -233,8 +234,9 @@ tiene dos caras, y hay que decir las dos:
 
 {{< include generado/tablas/impacto_anticipacion.md >}}
 
-La respuesta, entonces: las lecturas horarias y el régimen alto **anuncian** casi todos los
-episodios con horas de margen, pero como alerta producirían más falsas alarmas que avisos útiles. El
+La respuesta, entonces: las lecturas horarias y el régimen alto **anuncian** los
+{{< meta cifras.impacto.episodios >}} episodios con al menos {{< meta cifras.impacto.min_horaria >}} y
+{{< meta cifras.impacto.min_regimen >}} horas de margen, respectivamente, pero como alerta producirían más falsas alarmas que avisos útiles. El
 sistema avisa con la media de 24 horas en el momento en que cruza y muestra el régimen de cada
 lectura como contexto, no como pronóstico. Es una medida descriptiva sobre las mismas lecturas con
 que se entrenó el modelo: no hay una partición en el tiempo ni un reentrenamiento sin fugas, que era
@@ -260,8 +262,8 @@ cada predicción), en qué estaciones y a qué horas aparece el nivel alto (@tbl
 antes de que la media cruce. Y su entrenamiento repartido entre los nodos es el problema de
 cómputo distribuido del curso, resuelto sin cambiar el modelo (@sec-determinismo).
 
-**¿A cuántas personas podría beneficiar?** El enunciado lo pregunta así, y la respuesta honesta no es
-un total. Las {{< meta cifras.impacto.estaciones_pm >}} estaciones con PM por hora están en
+**¿A cuántas personas podría beneficiar?** El enunciado lo pregunta así, y la respuesta no es un
+total. Las {{< meta cifras.impacto.estaciones_pm >}} estaciones con PM por hora están en
 {{< meta cifras.impacto.distritos >}} distritos, con poblaciones censadas en
 {{< meta cifras.impacto.anio_poblacion >}} que van de {{< meta cifras.impacto.poblacion_min >}} a
 {{< meta cifras.impacto.poblacion_max >}} habitantes ({{< meta cifras.impacto.distrito_mayor >}}). El
