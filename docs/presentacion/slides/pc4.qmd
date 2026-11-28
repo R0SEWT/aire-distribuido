@@ -698,32 +698,47 @@ de 100 ms con 64 clientes. La colección de Postman, con sus datos de prueba, re
 a punta. Y las pruebas del protocolo corren también sobre TCP real, en la misma máquina.
 :::
 
-## Demo en vivo · Docker Compose en la laptop
+## Demo: lo mismo, funcionando en la laptop
 
-[Rody conduce]{.quien}
+[Rody maneja la laptop · cada uno narra su paso]{.quien}
 
-::: {.demo-tabla}
-| | Qué se muestra | Narra | |
-|:-|:-----------------------------------|:-|-:|
-| 1 | `docker compose ps`: `api`, `mongo` y `redis` sanos, tres `nodo` arriba, `seed` terminado | Rody | 0:20 |
-| 2 | `docker compose logs nodo`: cada nodo «conectado desde IP:puerto a IP:7070» | Julio | 0:20 |
-| 3 | Postman: el token de usuario y `POST /api/predicciones` → `200`, el régimen y los ms | Julio | 0:30 |
-| 4 | El mismo token en `POST /api/entrenamientos` → `403`; con el de admin → `202`, y en `logs -f nodo` el `CARGAR` y la primera `ITERAR` | Julio | 0:40 |
-| 5 | `mongosh`: la última predicción; `redis-cli GET estacion:…:regimen`: la misma | Dayana | 0:30 |
+::: {.sub style="font-size: 0.7em; margin-top: 0;"}
+El sistema corre en el Docker Compose de la laptop, con 3 nodos. Cada paso repite en vivo algo que
+ya se vio en una lámina.
+:::
+
+::: {.demo-pc4}
+| | Qué hacemos | Qué demuestra | Quién |
+|:-|:--------------------------|:--------------------------------|:-|
+| 1 | Listamos los contenedores (`docker compose ps`) | Todo corre en Docker: la API, MongoDB, Redis y 3 nodos (lámina 17) | Rody |
+| 2 | Abrimos el log de un nodo | El nodo llamó a la API por el puerto 7070: su `Dial` contra el `Listen` de la API (lámina 7) | Julio |
+| 3 | Mandamos una lectura desde Postman | La API responde con el régimen al instante: predecir no pasa por el clúster (lámina 5) | Julio |
+| 4 | Pedimos un entrenamiento: con el usuario y con el admin | Al usuario la API le responde `403`; al admin, `202`, y en el log del nodo aparecen `CARGAR` e `ITERAR`: entrenar sí reparte el trabajo (láminas 5 y 8) | Julio |
+| 5 | Buscamos esa predicción en MongoDB y en Redis | MongoDB la guardó entera; Redis, como el último estado de la estación (lámina 16) | Dayana |
 :::
 
 ::: {.planb}
-**Plan B si falla Docker:** las capturas de las láminas 12 y 16, y
-`go test -race -run SobreTCP -v ./protocolo/`, que corre un coordinador y un nodo sobre TCP real en
-`127.0.0.1`.
+**Si Docker falla:** se siguen las capturas de las láminas 12 y 16, y se corre
+`go test -race -run SobreTCP -v ./protocolo/`: un coordinador y un nodo de verdad hablando por TCP
+en la misma laptop.
 :::
 
 ::: notes
-[2:20 · Rody conduce la laptop; cada uno narra su parte] El Compose se levanta antes de la clase con
-docker compose up -d --scale nodo=3, y Julio deja corriendo docker compose logs -f --tail 0 nodo en
-otra pestaña antes del paso 4: con varios nodos, un --tail corto cortaría el CARGAR. Postman con el
-entorno «aire-distribuido - local» y las claves cargadas (que no se vean en pantalla). Si el tiempo
-aprieta, la demo se queda con los pasos 3 y 5.
+[2:20 · Rody maneja la laptop; cada uno narra su paso] La idea: no mostramos nada nuevo, mostramos
+funcionando lo que ya explicamos. Rody: «Ahora lo mismo, en vivo», y pasa a la terminal.
+1 (Rody, 0:20) docker compose ps: «la API, MongoDB, Redis, el seed que ya terminó y tres nodos».
+2 (Julio, 0:20) el log de un nodo: «conectado desde IP:puerto a IP:7070: el nodo hizo Dial, la API
+tenía el Listen en el 7070».
+3 (Julio, 0:30) Postman, POST /api/predicciones con el token de usuario: 200, el régimen y el campo
+ms, el tiempo adentro de la API. «No tocó el clúster.»
+4 (Julio, 0:40) POST /api/entrenamientos: con el token de usuario, 403; con el de admin, 202. En la
+otra pestaña, el log de los nodos muestra el CARGAR y la primera ITERAR: «ahora sí trabajó el clúster».
+5 (Dayana, 0:30) mongosh con la última predicción y redis-cli GET estacion:…:regimen: «la predicción
+del paso 3 quedó entera en MongoDB, y en Redis como el último estado de esa estación».
+Antes de la clase: docker compose up -d --build --scale nodo=3; Postman con el entorno
+«aire-distribuido - local» y las claves cargadas (que no se vean en pantalla); y Julio deja corriendo
+docker compose logs -f --tail 0 nodo en otra pestaña antes del paso 4 (con varios nodos, un --tail
+corto cortaría el CARGAR). Si el tiempo aprieta, la demo se queda con los pasos 3 y 5.
 :::
 
 ## El proceso: informe, GitHub y Kanban
