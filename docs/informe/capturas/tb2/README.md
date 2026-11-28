@@ -137,6 +137,16 @@ podría servir esta información».
 |---|---|
 | `compose-ps.txt` | `docker compose ps -a` del Compose levantado otra vez limpio, sobre esta rama con develop al día (`89d3631`): `web`, `api`, dos `nodo`, `mongo` y `redis` sanos y `seed` terminado con 0 |
 
+### `kanban/`
+
+Tomadas el 28/11/2026 con Playwright, sin sesión iniciada (el proyecto es público), desde la vista de tablero que
+GitHub arma con `?layout=board`, sin guardar ninguna vista en el proyecto.
+
+| Archivo | Qué muestra |
+|---|---|
+| `tablero.png` | El proyecto entero en vista de tablero: Todo, In Progress y Done con sus totales (<https://github.com/users/R0SEWT/projects/8/views/1?layout=board>) |
+| `tarjetas-tb2.png` | Solo las tarjetas del TB2, filtradas por su prefijo (`&filterQuery=TB2`): las 18, por estado |
+
 ### `seguridad/`
 
 | Archivo | Qué muestra |

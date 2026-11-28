@@ -34,8 +34,7 @@ A a E son las mismas de los informes de la PC3 y la PC4, que sus secciones citan
 
 Las tareas se siguieron en el tablero Kanban de GitHub Projects, público y enlazado al repositorio:
 <https://github.com/users/R0SEWT/projects/8>. La @tbl-kanban-tb2 da el enlace directo de cada tarjeta
-del TB2 y de la tarjeta de la PC4 que el docente no encontró. Cada tarjeta enlaza la solicitud de
-cambios que la cierra.
+del TB2 y de la tarjeta de la PC4 que el docente no encontró.
 
 ::: {#tbl-kanban-tb2 tbl-colwidths="[10,60,30]"}
 | Tarjeta | Tarea | Enlace directo |
@@ -63,16 +62,15 @@ cambios que la cierra.
 Tarjetas del tablero Kanban del TB2, con su enlace directo
 :::
 
-![El tablero Kanban en vista de tablero el día de la entrega, con las tarjetas del TB2 marcadas](capturas/tb2/kanban/tablero.png){#fig-kanban-tb2 width=16cm}
+Las dos capturas que siguen son del 28/11/2026, en vista de tablero, con una columna por estado. La
+@fig-kanban-tb2 es el proyecto entero, con cuántas tarjetas hay en cada columna:
+<https://github.com/users/R0SEWT/projects/8/views/1?layout=board>. La @fig-kanban-tb2-tarjetas
+muestra solo las tarjetas del TB2, filtradas por su prefijo «TB2»:
+<https://github.com/users/R0SEWT/projects/8/views/1?layout=board&filterQuery=TB2>.
 
-:::: {si-falta="capturas/tb2/kanban/tablero.png"}
-::: {.callout-warning title="PENDIENTE"}
-Captura real de pantalla: el tablero <https://github.com/users/R0SEWT/projects/8> en vista de
-tablero (columnas por estado) el día de la entrega, con las tarjetas del TB2 marcadas. Va en
-`docs/informe/capturas/tb2/kanban/tablero.png` (la toma el coordinador del equipo, que lleva el
-tablero).
-:::
-::::
+![El tablero Kanban del proyecto en vista de tablero: las columnas Todo, In Progress y Done con sus totales](capturas/tb2/kanban/tablero.png){#fig-kanban-tb2 width=16cm}
+
+![Las tarjetas del TB2 en el tablero, filtradas por «TB2»: las que quedan por hacer y las terminadas, cada una con su número](capturas/tb2/kanban/tarjetas-tb2.png){#fig-kanban-tb2-tarjetas width=11cm}
 
 La @fig-kanban-pc4 y la @fig-kanban son el mismo tablero al entregar la PC4 y la PC3.
 
