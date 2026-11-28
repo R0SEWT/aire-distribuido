@@ -5,14 +5,14 @@ como máximo** con «la presentación de la solución, puntos importantes de su 
 funcionamiento (end to end)», donde **participen todos los integrantes y demuestren conocimiento del
 tema**. Sin video se pierden los 2 puntos de la rúbrica y se afecta el resto.
 
-**Duración objetivo: 5:58** (12 bloques). El tope interno es **5:45**: deja 15 segundos de margen sobre
+**Duración objetivo: 5:45** (12 bloques). El tope interno es **5:45**: deja 15 segundos de margen sobre
 los 6 minutos por si alguien habla más lento. `armar-tb2.sh` lo comprueba y avisa.
 
 | Quién | Bloques | Tiempo | Qué explica |
 |---|---|---|---|
-| **Rody** | 01, 02, 04, 09, 12 | 2:16 | Apertura, arquitectura, el clúster por sockets TCP, el entrenamiento desde la UI y el cierre |
+| **Rody** | 01, 02, 04, 09, 12 | 2:13 | Apertura, arquitectura, el clúster por sockets TCP, el entrenamiento desde la UI y el cierre |
 | **Dayana** | 03, 06, 10 | 1:52 | El dato y el cargador concurrente (y su reproducción en macOS), MongoDB y Redis, el impacto social |
-| **Julio** | 05, 07, 08, 11 | 1:50 | La API coordinadora, la demo de punta a punta, las pruebas (y su corrida en Windows) y el despliegue |
+| **Julio** | 05, 07, 08, 11 | 1:40 | La API coordinadora, la demo de punta a punta, las pruebas y el despliegue |
 
 Cada quien explica lo técnico de la parte que construyó o documentó (reporte de participación de la PC3
 y de la PC4): Dayana el dato y las bases, Julio la API (contrato, Postman, latencia) y Rody el clúster.
@@ -192,7 +192,7 @@ ninguna.
 ## Bloque 07 · Demo: ingreso, escenario y tiempo real
 
 - Quién: Julio
-- Duración: 0:27
+- Duración: 0:23
 - Cámara: burbuja columna
 - Pantalla: `pantalla escenario | La SPA contra el Compose local: ingreso, panel vacío, escenario y el mapa que se llena por WebSocket`
 - Qué se ve: el ingreso; el panel vacío; «cargar el escenario»; el mapa del Perú y la lista que se
@@ -200,10 +200,9 @@ ninguna.
 - Cifras: 48 horas de diciembre de 2021 (spec del frontend, §5.4).
 
 ```dice
-Ahora, la interfaz de punta a punta. Entro con usuario y clave y la API me da el token. Cargo el
-escenario, 48 horas reales de diciembre de 2021; cada lectura es un POST. En la API, un hub recibe por
-canales las altas, las bajas y los eventos, y los reparte a cada cliente del WebSocket. Por eso el mapa
-se pinta solo.
+Ahora, la interfaz de punta a punta. Cargo el escenario, 48 horas reales de diciembre de 2021; cada
+lectura es un POST. En la API, un hub recibe por canales las altas, las bajas y los eventos, y los
+reparte a cada cliente del WebSocket. Por eso el mapa se pinta solo.
 ```
 
 ## Bloque 08 · Demo: simular un día
@@ -265,7 +264,7 @@ que el aire esté limpio.
 ## Bloque 11 · Pruebas y despliegue
 
 - Quién: Julio
-- Duración: 0:27
+- Duración: 0:21
 - Cámara: burbuja
 - Pantalla: `terminal pruebas | go test -race -count=1 ./... (grabación real) | parte=0.45 | vel=6`
 - Pantalla: `terminal compose | docker compose up --scale nodo=3, docker compose ps y la salud de la API (grabación real)`
@@ -274,15 +273,14 @@ que el aire esté limpio.
 
 ```dice
 Las pruebas de Go corren con el detector de carreras, guion race, y, en su versión corta, en la
-integración continua. En Windows comprobé que el cargador da el mismo SHA-256 que en Linux. Docker
-Compose levanta la interfaz, la API, las bases y los nodos, que se escalan con la opción scale. Y está
-desplegado en aire punto rosewt punto dev.
+integración continua. Docker Compose levanta la interfaz, la API, las bases y los nodos, que se escalan
+con la opción scale. Y está desplegado en aire punto rosewt punto dev.
 ```
 
 ## Bloque 12 · Cierre
 
 - Quién: Rody
-- Duración: 0:15
+- Duración: 0:12
 - Cámara: completa
 - Pantalla: `final`
 - Qué se ve: Rody a cámara completa; en los últimos segundos, la tarjeta final con los tres nombres, el
@@ -290,5 +288,5 @@ desplegado en aire punto rosewt punto dev.
 
 ```dice
 Eso es aire-distribuido: datos reales de OEFA procesados en paralelo, un modelo entrenado en un clúster
-y una alerta que cualquiera puede leer. Gracias por vernos.
+y una alerta que cualquiera puede leer.
 ```

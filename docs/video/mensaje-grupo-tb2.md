@@ -10,12 +10,12 @@ carpeta de Drive donde dice `[enlace de Drive]` y, si la rama ya está en GitHub
 
 > Chicos, el video del TB2 ya está armado salvo nuestras voces y caras 🎬. Las animaciones, la interfaz y
 > la terminal se graban solas; nos toca a cada uno grabar unos clips cortos leyendo el guion a la cámara.
-> El video total dura 5:58 (el máximo es 6:00) y salimos los tres.
+> El video total dura 5:45 (el máximo es 6:00) y salimos los tres.
 >
 > *Dayana*: 3 clips → `03-dayana` (0:42, el dato, el cargador y tu reproducción en la Mac), `06-dayana` (0:30, MongoDB y Redis) y
 > `10-dayana` (0:40, impacto social).
-> *Julio*: 4 clips → `05-julio` (0:39, la API), `07-julio` (0:27, demo: ingreso y tiempo real),
-> `08-julio` (0:17, demo: simulación) y `11-julio` (0:27, pruebas, tu corrida en Windows y despliegue).
+> *Julio*: 4 clips → `05-julio` (0:39, la API), `07-julio` (0:23, demo: ingreso y tiempo real),
+> `08-julio` (0:17, demo: simulación) y `11-julio` (0:21, pruebas y despliegue).
 > Yo grabo los míos (apertura, arquitectura, clúster, entrenamiento y cierre).
 >
 > Cómo grabar:
@@ -70,20 +70,18 @@ carpeta de Drive donde dice `[enlace de Drive]` y, si la rama ya está en GitHub
 > nuevo estado por WebSocket. Con 80 mil pedidos y hasta 64 clientes a la vez, el percentil 99 se quedó en
 > pocos milisegundos, muy por debajo de los 100.
 >
-> *07-julio · Demo: ingreso, escenario y tiempo real (0:27)*
-> Ahora, la interfaz de punta a punta. Entro con usuario y clave y la API me da el token. Cargo el
-> escenario, 48 horas reales de diciembre de 2021; cada lectura es un POST. En la API, un hub recibe por
-> canales las altas, las bajas y los eventos, y los reparte a cada cliente del WebSocket. Por eso el mapa
-> se pinta solo.
+> *07-julio · Demo: ingreso, escenario y tiempo real (0:23)*
+> Ahora, la interfaz de punta a punta. Cargo el escenario, 48 horas reales de diciembre de 2021; cada
+> lectura es un POST. En la API, un hub recibe por canales las altas, las bajas y los eventos, y los
+> reparte a cada cliente del WebSocket. Por eso el mapa se pinta solo.
 >
 > *08-julio · Demo: simular un día (0:17)*
 > En Simulación elijo una estación y un día. Las lecturas se mandan una por una, y se ve cómo se llena la
 > ventana de 24 horas, cuándo aparece la media, que necesita 18 lecturas, y a qué hora se enciende la
 > alerta.
 >
-> *11-julio · Pruebas y despliegue (0:27)*
+> *11-julio · Pruebas y despliegue (0:21)*
 > Las pruebas de Go corren con el detector de carreras, guion race, y, en su versión corta, en la
-> integración continua. En Windows comprobé que el cargador da el mismo SHA-256 que en Linux. Docker
-> Compose levanta la interfaz, la API, las bases y los nodos, que se escalan con la opción scale. Y está
-> desplegado en aire punto rosewt punto dev.
+> integración continua. Docker Compose levanta la interfaz, la API, las bases y los nodos, que se escalan
+> con la opción scale. Y está desplegado en aire punto rosewt punto dev.
 
