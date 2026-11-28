@@ -2,7 +2,7 @@
 // ventana de 24 horas: qué se manda y en qué orden, la pausa, un error a mitad
 // de camino, la comparación con lo esperado y el aviso de sistema no limpio.
 
-import { QueryObserver } from '@tanstack/react-query'
+import { MutationObserver, QueryObserver } from '@tanstack/react-query'
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -49,6 +49,19 @@ function puerta() {
   let abrir!: () => void
   const cerrada = new Promise<void>((r) => (abrir = r))
   return { cerrada, abrir }
+}
+
+/**
+ * El bucle de la corrida (Simulador.correr, privado) devuelve, cada vez que arranca, una promesa que se cumple
+ * cuando sale. Con esa promesa cumplida no se manda nada más hasta que alguien continúe la corrida: es la señal
+ * para comprobar que algo no se mandó, sin esperar un tiempo fijo. Se vigila antes de arrancar la corrida.
+ */
+function vigilarElBucle(simulador: Simulador) {
+  const correr = vi.spyOn(simulador as unknown as { correr: (turno: number) => Promise<void> }, 'correr')
+  return () =>
+    act(async () => {
+      await correr.mock.results.at(-1)!.value
+    })
 }
 
 const dia = (id: string) => SERIES.dias.find((d) => d.id === id)!
@@ -103,6 +116,10 @@ describe('Simulación', () => {
     const ESTACION = 'CA-AYAS-01'
     const suelta = puerta()
     apiDePrueba({ estados: [estadoDe(ESTACION, '2021-12-15T10:00:00-05:00')], alPredecir: async () => void (await suelta.cerrada) })
+    // El envío termina cuando se cumple la promesa de MutationObserver.mutate: para entonces ya corrió su
+    // onSuccess, que es donde está la guarda de la sesión. Se espía antes de montar: cada observador se queda
+    // con su mutate al crearse.
+    const envios = vi.spyOn(MutationObserver.prototype, 'mutate')
     montar('usuario')
     await userEvent.click(await screen.findByRole('button', { name: 'Una lectura a mano' }))
     await userEvent.selectOptions(screen.getByLabelText('Estación'), ESTACION)
@@ -111,11 +128,15 @@ describe('Simulación', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'Enviar la lectura' })).toBeEnabled())
     await userEvent.click(screen.getByRole('button', { name: 'Enviar la lectura' }))
     await screen.findByRole('button', { name: 'Enviando…' })
+    expect(envios.mock.calls).toHaveLength(1)
+    const envio = envios.mock.results[0]!.value as Promise<unknown>
 
     // «Salir» con el POST en viaje; la respuesta llega cuando la sesión ya no existe.
     act(() => cerrarSesion('salir'))
     suelta.abrir()
-    await act(() => new Promise((r) => setTimeout(r, 50)))
+    await act(async () => {
+      await envio
+    })
 
     expect(lecturasVistas(ESTACION)).toEqual([])
   })
@@ -313,7 +334,7 @@ describe('Simulación', () => {
       const d = dia('CA-HUA-01-2021-12-20')
       const paso = puerta()
       const api = apiDePrueba({ alPredecir: async (_, n) => (n === 10 ? paso.cerrada : undefined) })
-      montar('usuario')
+      const bucleTermino = vigilarElBucle(montar('usuario'))
       await screen.findByLabelText('Estación y día')
       await elegirDia(d.id)
       await userEvent.click(await screen.findByRole('button', { name: 'Simular este día' }))
@@ -325,7 +346,7 @@ describe('Simulación', () => {
       expect(await screen.findByText('En pausa')).toBeInTheDocument()
       // La que estaba en viaje se anota; la número 11 no sale.
       await waitFor(() => expect(screen.getByRole('progressbar', { name: 'Lecturas enviadas' })).toHaveValue(10))
-      await new Promise((r) => setTimeout(r, 30))
+      await bucleTermino()
       expect(api.lecturas).toHaveLength(10)
 
       await userEvent.click(screen.getByRole('button', { name: 'Continuar' }))
@@ -339,7 +360,7 @@ describe('Simulación', () => {
       const d = dia('CA-HUA-01-2021-12-20')
       const paso = puerta()
       const api = apiDePrueba({ alPredecir: async (_, n) => (n === 6 ? paso.cerrada : undefined) })
-      montar('usuario')
+      const bucleTermino = vigilarElBucle(montar('usuario'))
       await screen.findByLabelText('Estación y día')
       await elegirDia(d.id)
       await userEvent.click(await screen.findByRole('button', { name: 'Simular este día' }))
@@ -350,7 +371,7 @@ describe('Simulación', () => {
 
       expect(await screen.findByText('Detenida')).toBeInTheDocument()
       expect(screen.getByText(/Se detuvo con 5 de 48 lecturas enviadas\. Lo enviado ya está en el sistema/)).toBeInTheDocument()
-      await new Promise((r) => setTimeout(r, 30))
+      await bucleTermino()
       expect(api.lecturas).toHaveLength(6)
       expect(screen.getByText('Faltan 43 lecturas')).toBeInTheDocument()
     })
@@ -376,7 +397,7 @@ describe('Simulación', () => {
       const d = dia('CA-HUA-01-2021-12-20')
       let caida = true
       const api = apiDePrueba({ alPredecir: (_, n) => (n === 20 && caida ? respuesta(503, { error: 'no hay modelo activo' }) : undefined) })
-      montar('usuario')
+      const bucleTermino = vigilarElBucle(montar('usuario'))
       await screen.findByLabelText('Estación y día')
       await elegirDia(d.id)
       await userEvent.click(await screen.findByRole('button', { name: 'Simular este día' }))
@@ -386,7 +407,7 @@ describe('Simulación', () => {
       expect(within(alerta).getByText(/La corrida espera ahí: no la salta/)).toBeInTheDocument()
       expect(within(alerta).getByText(/Las 19 anteriores ya están en el sistema/)).toBeInTheDocument()
       expect(screen.getByText('Detenida por un error')).toBeInTheDocument()
-      await new Promise((r) => setTimeout(r, 30))
+      await bucleTermino()
       expect(api.lecturas).toHaveLength(20)
 
       caida = false
