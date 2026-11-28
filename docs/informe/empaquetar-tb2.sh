@@ -88,16 +88,74 @@ done < <(grep -ho 'si-falta="[^"]*"' $(sed -n 's/.*include \(secciones\/[^ ]*\.q
 echo "→ render"
 ENTREGA=tb2 bash render.sh >/dev/null
 
-# 4. El .docx final no puede tener un aviso PENDIENTE (el título del aviso es un run que dice solo
-#    «PENDIENTE») ni un PLACEHOLDER ni una cifra «[PENDIENTE]» en ninguna parte. La palabra suelta sí
-#    puede aparecer: el historial del Anexo C copia mensajes de commit, y uno habla de los avisos.
+# 4. Lo que se entrega se copia primero a un directorio temporal; se revisan esas copias y se empaquetan esas
+#    mismas copias. Así, si otro render reemplaza un .docx de salida/ entre la revisión y la copia, no entra al
+#    paquete un archivo que nadie revisó.
+etapa="$(mktemp -d)"
+trap 'rm -rf "$etapa"' EXIT
+participacion="1ACC0065-202620_Participación_TB2.docx"
 for c in "${codigos[@]}"; do
   f="salida/1ACC0065_TB2_202610_Informe_${c}.docx"
   [ -f "$f" ] || { echo "error: falta $f" >&2; exit 1; }
-  if python3 -c 'import re, sys, zipfile; x = zipfile.ZipFile(sys.argv[1]).read("word/document.xml").decode(); sys.exit(0 if (re.search(r"<w:t[^>]*>\s*PENDIENTE\s*</w:t>", x) or "PLACEHOLDER" in x or "[PENDIENTE" in x) else 1)' "$f"; then
-    problemas+=("$f todavía tiene un aviso PENDIENTE, una cifra [PENDIENTE] o un PLACEHOLDER")
-  fi
+  cp "$f" "$etapa/"
 done
+if [ -f "salida/$participacion" ]; then
+  cp "salida/$participacion" "$etapa/"
+else
+  problemas+=("falta salida/$participacion")
+fi
+
+# revisar <archivo> <informe|participacion>: 0 si está limpio, 1 si tiene algo pendiente y 2 si no se pudo leer
+# (no es un ZIP, le falta word/document.xml o no es UTF-8). «No se pudo leer» nunca cuenta como limpio.
+revisar() {
+  python3 - "$1" "$2" <<'PY'
+import re, sys, zipfile
+ruta, tipo = sys.argv[1], sys.argv[2]
+try:
+    with zipfile.ZipFile(ruta) as z:
+        x = z.read("word/document.xml").decode("utf-8")
+except Exception as e:  # ZIP roto, sin document.xml, codificación inválida
+    print(f"no se pudo leer: {e}", file=sys.stderr)
+    sys.exit(2)
+texto = re.sub(r"<[^>]+>", "", x)
+aviso = re.search(r"<w:t[^>]*>\s*PENDIENTE\s*</w:t>", x) is not None
+if tipo == "informe":
+    # El informe no lleva avisos, cifras pendientes ni placeholders; y su Anexo D, que es el reporte de participación,
+    # tampoco un borrador. «BORRADOR» se busca solo ahí: el Anexo C copia mensajes de commit, y alguno lo nombra.
+    d = texto.rfind("Anexo D. Reporte de participación")   # la última: la primera es la del índice
+    e = texto.find("Anexo E.", d + 1) if d >= 0 else -1
+    anexo_d = texto[d:e if e > d else len(texto)] if d >= 0 else ""
+    sucio = aviso or "PLACEHOLDER" in x or "[PENDIENTE" in x or "BORRADOR" in anexo_d or "PENDIENTE" in anexo_d
+else:
+    sucio = aviso or "BORRADOR" in texto or "PENDIENTE" in texto
+sys.exit(1 if sucio else 0)
+PY
+}
+
+for archivo in "$etapa"/*.docx; do
+  nombre="$(basename "$archivo")"
+  tipo=informe
+  [ "$nombre" = "$participacion" ] && tipo=participacion
+  set +e
+  revisar "$archivo" "$tipo" 2>/dev/null
+  estado_revision=$?
+  set -e
+  case "$estado_revision" in
+    0) ;;
+    1) if [ "$tipo" = informe ]; then
+         problemas+=("salida/$nombre todavía tiene un aviso PENDIENTE, una cifra [PENDIENTE], un PLACEHOLDER o un Anexo D en borrador")
+       else
+         problemas+=("salida/$nombre todavía es un borrador (BORRADOR o PENDIENTE): confirmar participacion-tb2.local.yml y .md")
+       fi ;;
+    *) problemas+=("salida/$nombre no se pudo leer (no es un .docx válido o le falta word/document.xml): no se puede revisar") ;;
+  esac
+done
+
+# 5. La fuente del Anexo D tampoco puede ser un borrador: participacion-tb2.local.md, si existe, no dice BORRADOR ni
+#    PENDIENTE (sin él se usa la plantilla, cuyos avisos ya cuenta el paso 2).
+if [ -f participacion-tb2.local.md ] && grep -q 'BORRADOR\|PENDIENTE' participacion-tb2.local.md; then
+  problemas+=("participacion-tb2.local.md todavía dice BORRADOR o PENDIENTE (es el Anexo D)")
+fi
 
 if [ "${#problemas[@]}" -gt 0 ]; then
   printf 'problema: %s\n' "${problemas[@]}" >&2
@@ -108,14 +166,14 @@ if [ "${#problemas[@]}" -gt 0 ]; then
 fi
 
 mkdir -p "$destino"
-rm -f "$destino"/1ACC0065_TB2_* "$destino"/1ACC0065-202620_Participación_TB2.docx
+rm -f "$destino"/1ACC0065_TB2_* "$destino/$participacion"
 for c in "${codigos[@]}"; do
-  cp "salida/1ACC0065_TB2_202610_Informe_${c}.docx" "$destino/"
+  cp "$etapa/1ACC0065_TB2_202610_Informe_${c}.docx" "$destino/"
   git -C "$raiz" archive --format=zip --prefix=aire-distribuido/ -o "$destino/1ACC0065_TB2_${c}.zip" "$commit" \
     -- . ':(exclude).beads' ':(exclude).claude' ':(exclude).codex' ':(exclude).agents' \
     ':(exclude)CLAUDE.md' ':(exclude)AGENTS.md' ':(exclude)docs/video'
 done
-cp "salida/1ACC0065-202620_Participación_TB2.docx" "$destino/"
+[ -f "$etapa/$participacion" ] && cp "$etapa/$participacion" "$destino/"
 
 # Ningún archivo grande en el zip: los datos no se versionan, pero se comprueba.
 python3 - "$destino/1ACC0065_TB2_${codigos[0]}.zip" <<'PY'
@@ -125,7 +183,7 @@ if grandes:
     sys.exit("error: el zip tiene archivos de más de 20 MiB: " + ", ".join(f for f, _ in grandes))
 PY
 
-( cd "$destino" && sha256sum 1ACC0065_TB2_* 1ACC0065-202620_Participación_TB2.docx > SHA256SUMS )
+( cd "$destino" && sha256sum 1ACC0065_TB2_* $( [ -f "$participacion" ] && echo "$participacion" ) > SHA256SUMS )
 
 estado="final"
 [ "${#problemas[@]}" -eq 0 ] || estado="PRELIMINAR (${#problemas[@]} problemas: ver la salida del script)"

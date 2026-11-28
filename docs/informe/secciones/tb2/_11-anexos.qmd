@@ -34,8 +34,7 @@ A a E son las mismas de los informes de la PC3 y la PC4, que sus secciones citan
 
 Las tareas se siguieron en el tablero Kanban de GitHub Projects, público y enlazado al repositorio:
 <https://github.com/users/R0SEWT/projects/8>. La @tbl-kanban-tb2 da el enlace directo de cada tarjeta
-del TB2 y de la tarjeta de la PC4 que el docente no encontró. Cada tarjeta enlaza la solicitud de
-cambios que la cierra.
+del TB2 y de la tarjeta de la PC4 que el docente no encontró.
 
 ::: {#tbl-kanban-tb2 tbl-colwidths="[10,60,30]"}
 | Tarjeta | Tarea | Enlace directo |
@@ -63,16 +62,15 @@ cambios que la cierra.
 Tarjetas del tablero Kanban del TB2, con su enlace directo
 :::
 
-![El tablero Kanban en vista de tablero el día de la entrega, con las tarjetas del TB2 marcadas](capturas/tb2/kanban/tablero.png){#fig-kanban-tb2 width=16cm}
+Las dos capturas que siguen son del 28/11/2026, en vista de tablero, con una columna por estado. La
+@fig-kanban-tb2 es el proyecto entero, con cuántas tarjetas hay en cada columna:
+<https://github.com/users/R0SEWT/projects/8/views/1?layout=board>. La @fig-kanban-tb2-tarjetas
+muestra solo las tarjetas del TB2, filtradas por su prefijo «TB2»:
+<https://github.com/users/R0SEWT/projects/8/views/1?layout=board&filterQuery=TB2>.
 
-:::: {si-falta="capturas/tb2/kanban/tablero.png"}
-::: {.callout-warning title="PENDIENTE"}
-Captura real de pantalla: el tablero <https://github.com/users/R0SEWT/projects/8> en vista de
-tablero (columnas por estado) el día de la entrega, con las tarjetas del TB2 marcadas. Va en
-`docs/informe/capturas/tb2/kanban/tablero.png` (la toma el coordinador del equipo, que lleva el
-tablero).
-:::
-::::
+![El tablero Kanban del proyecto en vista de tablero: las columnas Todo, In Progress y Done con sus totales](capturas/tb2/kanban/tablero.png){#fig-kanban-tb2 width=16cm}
+
+![Las tarjetas del TB2 en el tablero, filtradas por «TB2»: las terminadas y las tres que siguen en curso hasta la entrega (el informe, el video y la entrega misma), cada una con su número](capturas/tb2/kanban/tarjetas-tb2.png){#fig-kanban-tb2-tarjetas width=11cm}
 
 La @fig-kanban-pc4 y la @fig-kanban son el mismo tablero al entregar la PC4 y la PC3.
 
@@ -115,16 +113,16 @@ cifras de este informe: ninguna cifra sale de la redacción.
 | Especificaciones de diseño, contrato de la API y script de impacto | Claude Code (Anthropic) | Revisión del equipo; el contrato se comprueba contra las rutas del código en cada render; el script tiene sus pruebas y sus cifras se verifican contra la API real |
 | Redacción y maquetación de los informes, tablas y diagramas, y la revisión del informe final | Claude Code (Anthropic) | Revisión del equipo; las tablas y las cifras se generan desde los reportes, el contrato y el código (`tablas.py`), no desde la redacción |
 | Experimentos de laboratorio en GPU (código en Python) | Claude Code (Anthropic) | Los resultados se comparan con el modelo de Go; se presentan como experimentos fuera del sistema |
-| Ejemplos y diagrama de entidades, configuración de MongoDB y Redis y sus evidencias (Dayana Gómez) | ChatGPT y Codex (OpenAI) | Revisión de cada solicitud de cambios; los registros se comprobaron contra las bases del Compose levantado |
-| Borrador del contrato OpenAPI, colección de Postman y revisión de los textos de impacto (Julio Meza) | ChatGPT y Codex (OpenAI) | Revisión de cada solicitud de cambios; el contrato se corrigió contra el código, la colección se corrió contra la API real y los textos, contra el informe |
+| Ejemplos y diagrama de entidades, configuración de MongoDB y Redis y sus evidencias, en la PC4 (Dayana Gómez) | ChatGPT y Codex (OpenAI) | Revisión de cada solicitud de cambios; los registros se comprobaron contra las bases del Compose levantado |
+| Borrador del contrato OpenAPI y colección de Postman, en la PC4 (Julio Meza) | ChatGPT (OpenAI) | Revisión de cada solicitud de cambios; el contrato se corrigió contra el código y la colección se corrió contra la API real |
+| Revisión de los textos y las fuentes de la página de impacto, en el TB2 (Julio Meza, PR #115) | Codex (OpenAI) | Revisión de la solicitud de cambios; los textos se contrastaron con el informe y con `impacto.json`, y las pruebas de la pantalla se actualizaron |
 
 Uso de IA generativa en el Trabajo Final
 :::
 
-::: {.callout-warning title="PENDIENTE"}
-Confirmar con Dayana y Julio las filas de su trabajo en el TB2 (qué herramienta usó cada uno y en
-qué tarea) y ajustar la tabla.
-:::
+Para los demás aportes de Dayana y Julio que entraron a este informe (el complemento del EDA y de
+las evidencias de limpieza, PR #45; el benchmark del cargador en Windows, PR #42; y el nombre de la
+máquina en reportes, cifras y capturas, PR #116) no se declaró herramienta.
 
 Los commits del repositorio no llevan marca de coautoría de IA: el uso se declara únicamente en
 este anexo, así que el historial del Anexo C no basta para rastrearlo.

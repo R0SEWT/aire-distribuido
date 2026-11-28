@@ -11,6 +11,7 @@ salida/
 equipo.local.yml
 participacion.local.md
 participacion-pc4.local.md
+participacion-tb2.local.md
 generado/local/
 
 /.quarto/
@@ -18,3 +19,4 @@ generado/local/
 recursos/plantilla-participacion.docx
 participacion.local.yml
 participacion-pc4.local.yml
+participacion-tb2.local.yml
