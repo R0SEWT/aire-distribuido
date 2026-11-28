@@ -34,9 +34,11 @@ interface Opciones {
    * devolver otra respuesta en lugar de la calculada.
    */
   alPredecir?: (lectura: Lectura, n: number, calculada: Prediccion) => Promise<Response | void> | Response | void
+  /** Antes de responder GET /api/regimenes: puede esperar, para dejar el pedido en viaje. */
+  alPedirEstados?: () => Promise<void> | void
 }
 
-export function apiDePrueba({ estados = [], series = SERIES, alPredecir }: Opciones = {}) {
+export function apiDePrueba({ estados = [], series = SERIES, alPredecir, alPedirEstados }: Opciones = {}) {
   const reglas = SERIES.metadatos.reglas
   const ventanas = new Map<string, Ventana>()
   const estado = new Map(estados.map((e) => [e.estacion, e]))
@@ -105,6 +107,7 @@ export function apiDePrueba({ estados = [], series = SERIES, alPredecir }: Opcio
       case 'GET /datos/series.json':
         return series === null ? respuesta(404) : respuesta(200, series)
       case 'GET /api/regimenes':
+        await alPedirEstados?.()
         return respuesta(200, [...estado.values()].sort((a, b) => a.estacion.localeCompare(b.estacion)))
       case 'GET /api/estaciones':
         return respuesta(200, [])
