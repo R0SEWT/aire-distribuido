@@ -99,6 +99,13 @@ for c in "${codigos[@]}"; do
   fi
 done
 
+# 5. El reporte de participación tampoco: su borrador (participacion-tb2.local.*) lleva «BORRADOR» y un aviso
+#    PENDIENTE hasta que Rody confirma los niveles y el comentario.
+f="salida/1ACC0065-202620_Participación_TB2.docx"
+if [ -f "$f" ] && python3 -c 'import re, sys, zipfile; x = zipfile.ZipFile(sys.argv[1]).read("word/document.xml").decode(); sys.exit(0 if (re.search(r"<w:t[^>]*>\s*PENDIENTE\s*</w:t>", x) or "BORRADOR" in x or "PENDIENTE:" in x) else 1)' "$f"; then
+  problemas+=("$f todavía es un borrador (BORRADOR o PENDIENTE): confirmar participacion-tb2.local.yml y .md")
+fi
+
 if [ "${#problemas[@]}" -gt 0 ]; then
   printf 'problema: %s\n' "${problemas[@]}" >&2
   if ! $preliminar; then

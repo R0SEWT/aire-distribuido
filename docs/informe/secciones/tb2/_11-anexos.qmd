@@ -115,15 +115,17 @@ cifras de este informe: ninguna cifra sale de la redacción.
 | Especificaciones de diseño, contrato de la API y script de impacto | Claude Code (Anthropic) | Revisión del equipo; el contrato se comprueba contra las rutas del código en cada render; el script tiene sus pruebas y sus cifras se verifican contra la API real |
 | Redacción y maquetación de los informes, tablas y diagramas, y la revisión del informe final | Claude Code (Anthropic) | Revisión del equipo; las tablas y las cifras se generan desde los reportes, el contrato y el código (`tablas.py`), no desde la redacción |
 | Experimentos de laboratorio en GPU (código en Python) | Claude Code (Anthropic) | Los resultados se comparan con el modelo de Go; se presentan como experimentos fuera del sistema |
-| Ejemplos y diagrama de entidades, configuración de MongoDB y Redis y sus evidencias (Dayana Gómez) | ChatGPT y Codex (OpenAI) | Revisión de cada solicitud de cambios; los registros se comprobaron contra las bases del Compose levantado |
-| Borrador del contrato OpenAPI, colección de Postman y revisión de los textos de impacto (Julio Meza) | ChatGPT y Codex (OpenAI) | Revisión de cada solicitud de cambios; el contrato se corrigió contra el código, la colección se corrió contra la API real y los textos, contra el informe |
+| Ejemplos y diagrama de entidades, configuración de MongoDB y Redis y sus evidencias (PC4); complemento del EDA y de las evidencias de limpieza (PR #45); el nombre de la máquina en reportes, cifras y capturas (PR #116) (Dayana Gómez) | ChatGPT y Codex (OpenAI) | Revisión de cada solicitud de cambios; los registros se comprobaron contra las bases del Compose levantado y el EDA, contra los reportes de la limpieza que escribe Go |
+| Borrador del contrato OpenAPI y colección de Postman (PC4); benchmark del cargador en Windows (PR #42); revisión de los textos y las fuentes de la página de impacto (PR #115) (Julio Meza) | ChatGPT y Codex (OpenAI) | Revisión de cada solicitud de cambios; el contrato se corrigió contra el código y la colección se corrió contra la API real; las cifras del benchmark salen del JSON que escribe Go; los textos se contrastaron con el informe y con `impacto.json` |
 
 Uso de IA generativa en el Trabajo Final
 :::
 
 ::: {.callout-warning title="PENDIENTE"}
-Confirmar con Dayana y Julio las filas de su trabajo en el TB2 (qué herramienta usó cada uno y en
-qué tarea) y ajustar la tabla.
+Borrador: las filas de Dayana y Julio suman a lo de la PC4 sus solicitudes de cambios del TB2 (#115 y
+#116) y las de la PC3 que entraron al informe final (#42 y #45). Solo la #115 deja ver la herramienta
+(su rama se llama `codex/…`). Cuando Rody confirme con cada uno qué usó en las demás, se ajusta la
+herramienta y se borra este aviso.
 :::
 
 Los commits del repositorio no llevan marca de coautoría de IA: el uso se declara únicamente en
