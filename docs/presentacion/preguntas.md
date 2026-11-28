@@ -90,7 +90,7 @@ de calibración: la silueta más alta de la grilla con k ≥ 3 (0,54) y estable 
 el ECA). Qué aporta: el régimen de cada lectura, que el panel muestra junto a cada estación, y una
 señal temprana medida: en los 30 episodios, el régimen alto apareció antes (18 h en la mediana).
 Pero acierta el 35 % de las veces que suena, y el ECA ya fija los valores de referencia para la
-media de 24 h: aplicar esa regla es directo, y aprenderla con un modelo no aportaría. Por eso la
+media de 24 h: aplicar esa regla es directo, así que no la aprendemos con un modelo. Por eso la
 alerta compara la media de 24 h con el ECA y el régimen se muestra como dato. La predicción de concentraciones del caso 10 quedó fuera: no la hicimos, y no decimos
 que el sistema pronostique.
 
@@ -434,7 +434,7 @@ limpio. Solo 17 miden PM2,5 y PM10 por hora; las otras 16 no entran en ninguna c
 campañas de semanas y los datos son de 2018 a 2022: la UI dice «último estado recibido», nunca
 «ahora». El contraste con SENAMHI Lima, previsto para el TB2, no se hizo. Y con 65 873 filas
 repartir no acelera: la ronda por la red cuesta casi lo mismo que una
-iteración en una máquina (0,515 frente a 0,551 ms); el clúster se justifica con más datos.
+iteración en una máquina (0,515 frente a 0,551 ms); con más datos por nodo podría justificarse; con el K-Means no lo medimos (las réplicas solo comprobaron que llega a los mismos centroides).
 
 *Dónde:* `reports/impacto.json` (`alcance`), `reports/eda_criba.md` · *Quién:* Rody · *Lámina:* 30
 y el respaldo «Cuándo conviene repartir»

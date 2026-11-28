@@ -80,7 +80,7 @@ fiscalizada. El enunciado pone una pregunta así entre sus ejemplos de impacto s
 impacto social: en qué estaciones de OEFA y a qué horas el aire entra en el nivel alto de PM2,5 y
 PM10, y con cuánta anticipación eso avisa de un episodio que supera el ECA, el estándar peruano.
 [clic] La PC3 respondió el dónde y el cuándo; la PC4 construyó el clúster y la API; hoy, el TB2
-cierra con el mapa, las alertas en tiempo real y la anticipación medida.
+cierra con el mapa, las alertas en tiempo real y la anticipación descrita en los datos.
 [clic] Y la alerta es para quien más la necesita: las personas con enfermedades respiratorias.
 El ECA fija los valores de referencia para la media de 24 horas: 50 µg/m³ de
 PM2,5 y 100 de PM10.
@@ -457,7 +457,7 @@ y medio milisegundo con 12, y en algo tan corto la barrera de cada iteración pe
 [0:25 · Rody] Y este es el resultado del modelo: tres regímenes de aire. El bajo, casi tres de cada
 cuatro horas; el medio, una de cada cuatro; y el alto, solo el 2,3 % de las horas, con un PM2,5 medio
 de 65 y un PM10 de 187 microgramos, por encima de las dos líneas del ECA. Es lo que el panel muestra
-junto a cada estación, y la señal temprana que medimos al final.
+junto a cada estación, y la señal temprana que describimos al final.
 :::
 
 ## {background-color="#10233B" .center}
@@ -792,7 +792,7 @@ Una SPA que muestra el estado de cada estación, las alertas y el clúster en ti
 
 ::: notes
 [0:45 · Dayana] La interfaz es una SPA en React con TypeScript, y los gráficos y el mapa en D3, sin
-teselas de terceros: funciona sin internet.
+teselas de terceros: el mapa no depende de servicios externos.
 A la izquierda, el panel de un invitado: el último estado recibido de cada estación, con su banda
 INCA y si está en alerta. Se llenó solo, por el WebSocket, mientras el admin cargaba un escenario
 desde otro navegador; quedaron en alerta las dos ladrilleras de Lurigancho. A la derecha, la
@@ -1072,7 +1072,7 @@ la red de SENAMHI en Lima, que habíamos previsto para el TB2, no se hizo.
 ::: {.lista style="font-size: 0.78em;"}
 - Repartir es fácil. Lo difícil es que el resultado no dependa de cómo se repartió: fusionar
   siempre en el mismo orden. En una máquina, bit a bit; entre nodos, a 10⁻¹⁵.
-- Un sistema rápido es el que no espera: el modelo en memoria y las bases fuera del camino del
+- Nuestra API es rápida porque no espera: el modelo en memoria y las bases fuera del camino del
   pedido.
 - Antes de paralelizar, entender el dato; y decir lo que el dato no puede decir.
 :::
@@ -1096,7 +1096,7 @@ la red de SENAMHI en Lima, que habíamos previsto para el TB2, no se hizo.
 ::: notes
 [0:30 · Rody] Tres cosas que nos llevamos. Repartir el trabajo es fácil; lo difícil es que el
 resultado no dependa de cómo se repartió, y eso se logra fusionando siempre en el mismo orden: en
-una máquina sale bit a bit, y en el clúster, entre nodos, a 10 a la menos 15. Un sistema rápido es el que no espera: el
+una máquina sale bit a bit, y en el clúster, entre nodos, a 10 a la menos 15. Nuestra API es rápida porque no espera: el
 modelo en memoria y las bases de datos fuera del camino del pedido. Y antes de paralelizar hay que
 entender el dato, y decir lo que el dato no puede decir.
 Gracias; ¿preguntas?
