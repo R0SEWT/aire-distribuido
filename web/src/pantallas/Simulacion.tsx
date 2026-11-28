@@ -33,6 +33,7 @@ import {
   type Opcion,
   type Tono,
 } from '../componentes/indice'
+import { marcarSesion } from '../sesion/epoca'
 import { SOLO_ADMIN, puede } from '../sesion/roles'
 import { useSesion } from '../sesion/useSesion'
 import { compararTramo, resumir, type Resumen } from './simulacion/comparar'
@@ -138,9 +139,15 @@ function Mesa({ series, simulador }: { series: Series; simulador: Simulador }) {
     if (!tramo || ocupado || comprobando) return
     // Lo que ya estaba a la vista: si el aviso ya se mostró, empezar es «de todos modos».
     const yaAvisado = estados.isError || (revision !== null && !revision.limpio)
+    // La sesión que apretó «empezar». Si termina mientras se vuelve a pedir el
+    // estado («Salir», vencimiento, un 401), limpiarLoDeLaSesion() ya reinició el
+    // simulador: arrancarlo ahora mandaría las lecturas sin token o con el de la
+    // sesión siguiente. Se comprueba antes que nada, también si ya se avisó.
+    const sigue = marcarSesion()
     setComprobando(true)
     const fresca = await estados.refetch()
     setComprobando(false)
+    if (!sigue()) return
     if (!yaAvisado && (fresca.isError || !revisarSistema(tramo, fresca.data ?? []).limpio)) return
     simulador.iniciar(tramo, horasPorSegundoDe(ritmo))
   }
