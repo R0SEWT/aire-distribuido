@@ -6,8 +6,8 @@ de cada integrante.
 ## Video del TB2 (Entregable 3)
 
 Seis minutos como máximo, con la presentación de la solución, su construcción y su funcionamiento de
-punta a punta, y con los tres integrantes. Doce bloques que suman **5:37**: Rody 2:08, Dayana 1:48 y
-Julio 1:41.
+punta a punta, y con los tres integrantes. Doce bloques que suman **5:45**: Rody 2:13, Dayana 1:52 y
+Julio 1:40.
 
 | Archivo | Qué es |
 |---|---|
@@ -59,7 +59,9 @@ pasó de 6 milisegundos»; para que el puerto calce con el :8080 del diagrama, l
 `API_VIDEO=http://localhost:8080 bash docs/video/grabar.sh carga`, y conservarla solo si el p99 de cada
 nivel queda bajo 6 ms). Y el bloque 03 muestra la captura de la PC3 (14 workers, 1,319 s); para una corrida
 actual con 12 workers, `bash docs/video/grabar.sh cargar-tb2` y, si la duración queda bajo 1,5 s, cambiar la
-pantalla del bloque 03 por `terminal cargar-tb2 | … | parte=0.24`.
+pantalla del bloque 03 por `terminal cargar-tb2 | … | parte=0.24`. Si se cambia la captura, hay que revisar también la frase
+de Dayana en el bloque 03, «el archivo entero carga en menos de un segundo y medio»: es cierta con la captura
+actual (1,319 s) y con el informe (1,33 s), pero no con una corrida en una máquina ocupada.
 
 **La ronda de revisión** cuando llegan clips (la coordinadora los copia a `docs/video/clips/`):
 
