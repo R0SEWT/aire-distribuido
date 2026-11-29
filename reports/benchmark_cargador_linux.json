@@ -1,0 +1,518 @@
+{
+  "procedencia": {
+    "maquina": "rosewt-lenovo",
+    "plataforma": "linux/x86_64",
+    "cpus_logicas": 14,
+    "inicio": "2026-11-28T20:11:37.283447-05:00",
+    "fin": "2026-11-28T20:16:19.407441-05:00",
+    "commit": "832bb872da228320bfe7170c82a72361f915dc20",
+    "arbol_sucio": true,
+    "comandos": [
+      "/usr/bin/python3 scripts/benchmark-bloques.py /tmp/claude-1000/-home-rody-Code-personal-aire-distribuido--claude-worktrees-tb2-frontend-3b2d05/6dfdb305-1b23-450f-a83d-5eb86d2385f2/scratchpad/cargar /home/rody/Code/personal/aire-distribuido/data/bronze/1a_Vigilancia y Seguimiento ambiental en la calidad del aire.csv /tmp/claude-1000/-home-rody-Code-personal-aire-distribuido--claude-worktrees-tb2-frontend-3b2d05/6dfdb305-1b23-450f-a83d-5eb86d2385f2/scratchpad/bench-cargador/bloques --tamanos 16,64,128",
+      "/tmp/claude-1000/-home-rody-Code-personal-aire-distribuido--claude-worktrees-tb2-frontend-3b2d05/6dfdb305-1b23-450f-a83d-5eb86d2385f2/scratchpad/cargar -entrada /home/rody/Code/personal/aire-distribuido/data/bronze/1a_Vigilancia y Seguimiento ambiental en la calidad del aire.csv -bloque 64MB -workers 1,2,4,8,12 -bench 10 -silver /tmp/claude-1000/-home-rody-Code-personal-aire-distribuido--claude-worktrees-tb2-frontend-3b2d05/6dfdb305-1b23-450f-a83d-5eb86d2385f2/scratchpad/bench-cargador/workers-64MiB/silver.csv -gold /tmp/claude-1000/-home-rody-Code-personal-aire-distribuido--claude-worktrees-tb2-frontend-3b2d05/6dfdb305-1b23-450f-a83d-5eb86d2385f2/scratchpad/bench-cargador/workers-64MiB/gold.csv -reports /tmp/claude-1000/-home-rody-Code-personal-aire-distribuido--claude-worktrees-tb2-frontend-3b2d05/6dfdb305-1b23-450f-a83d-5eb86d2385f2/scratchpad/bench-cargador/workers-64MiB"
+    ],
+    "carga_antes": [
+      2.14,
+      3.74,
+      2.84
+    ],
+    "carga_despues": [
+      6.21,
+      4.55,
+      3.34
+    ],
+    "nota": "carga_despues incluye la del propio cargador, que usa hasta 12 workers; carga_antes es la de la máquina antes de empezar."
+  },
+  "tamanos": [
+    {
+      "entrada": "/home/rody/Code/personal/aire-distribuido/data/bronze/1a_Vigilancia y Seguimiento ambiental en la calidad del aire.csv",
+      "bytes": 1317949839,
+      "filas_largas": 2883877,
+      "filas_anchas": 236001,
+      "bloque_bytes": 16777216,
+      "bloques": 79,
+      "chunk": 1000,
+      "repeticiones": 10,
+      "orden": "intercalado: en cada repetición se corre cada W una vez, en el orden de la lista",
+      "cpus": 14,
+      "gomaxprocs": 14,
+      "go": "go1.27.4",
+      "plataforma": "linux/amd64",
+      "host": "rosewt-lenovo",
+      "fecha": "2026-11-28T20:11:38-05:00",
+      "base_workers": 1,
+      "mediciones": [
+        {
+          "workers": 1,
+          "tiempos_s": [
+            2.670690699,
+            2.7404341629999998,
+            2.958183501,
+            3.729996683,
+            3.471044446,
+            3.248669679,
+            3.277743643,
+            3.3032761649999998,
+            3.258814155,
+            3.257871319
+          ],
+          "mediana_s": 3.258342737,
+          "speedup": 1,
+          "sha256_silver": "63b707f469a63baa8d38121b0e4b7724796d53f3aa66b306b1ed44c179cf506e",
+          "sha256_gold": "2fdace5ad8599149c9ed2b177151881025d895a50738519d9358d537236f87f7",
+          "media_recortada_s": 3.189504633875,
+          "speedup_ic": {
+            "punto": 1,
+            "inferior": 0.9169274542035347,
+            "superior": 1.0951092466462038,
+            "nivel": 0.95
+          }
+        },
+        {
+          "workers": 4,
+          "tiempos_s": [
+            0.902352082,
+            0.914991432,
+            1.286167176,
+            1.300975237,
+            1.23908009,
+            1.235520304,
+            1.224401626,
+            1.253628285,
+            1.24213856,
+            1.219041357
+          ],
+          "mediana_s": 1.2373001970000002,
+          "speedup": 2.6334294174528443,
+          "sha256_silver": "63b707f469a63baa8d38121b0e4b7724796d53f3aa66b306b1ed44c179cf506e",
+          "sha256_gold": "2fdace5ad8599149c9ed2b177151881025d895a50738519d9358d537236f87f7",
+          "media_recortada_s": 1.2018711037499998,
+          "speedup_ic": {
+            "punto": 2.6537826094023855,
+            "inferior": 2.4321043202450485,
+            "superior": 2.9986840333895173,
+            "nivel": 0.95
+          }
+        }
+      ],
+      "identicos": true,
+      "sha256": "1f09a8064ee0aed0b3a9a0a90b96f63ce226b45a969dace49f73e45134f26d92",
+      "protocolo": {
+        "calentamiento": 1,
+        "speedup": "mediana con la base / mediana con W (cociente de medianas)",
+        "speedup_ic": "media recortada con la base / media recortada con W, IC bootstrap 95 % (kmeans.ICBootstrapCociente)",
+        "recorte_por_extremo": 0.1,
+        "replicas_bootstrap": 2000,
+        "semilla_bootstrap": 7
+      },
+      "metadatos": {
+        "momento": "2026-11-28T20:11:38.017997563-05:00",
+        "maquina": "rosewt-lenovo",
+        "version_go": "go1.27.4",
+        "gomaxprocs": 14,
+        "cpus_logicas": 14,
+        "commit": "832bb872da228320bfe7170c82a72361f915dc20",
+        "arbol_sucio": false
+      },
+      "configs": {
+        "kmeans": {
+          "ruta": "configs/kmeans.json",
+          "sha256": "a9e48be6dd31906f53a29209a1a5dc7364b4b2110c3f24c9c025e42a3afa9234",
+          "existe": true
+        },
+        "limpieza": {
+          "ruta": "configs/limpieza.json",
+          "sha256": "bf27c7144a64a8c696b66e4c4ac032d2dcfddfd6bcd7c8ffb1496fcd18fafda6",
+          "existe": true
+        }
+      }
+    },
+    {
+      "entrada": "/home/rody/Code/personal/aire-distribuido/data/bronze/1a_Vigilancia y Seguimiento ambiental en la calidad del aire.csv",
+      "bytes": 1317949839,
+      "filas_largas": 2883877,
+      "filas_anchas": 236001,
+      "bloque_bytes": 67108864,
+      "bloques": 20,
+      "chunk": 1000,
+      "repeticiones": 10,
+      "orden": "intercalado: en cada repetición se corre cada W una vez, en el orden de la lista",
+      "cpus": 14,
+      "gomaxprocs": 14,
+      "go": "go1.27.4",
+      "plataforma": "linux/amd64",
+      "host": "rosewt-lenovo",
+      "fecha": "2026-11-28T20:12:25-05:00",
+      "base_workers": 1,
+      "mediciones": [
+        {
+          "workers": 1,
+          "tiempos_s": [
+            3.416974134,
+            3.297347849,
+            3.222392376,
+            3.808256892,
+            3.813208646,
+            4.104740098,
+            4.088562588,
+            3.98757491,
+            3.998952598,
+            4.030510085
+          ],
+          "mediana_s": 3.9003917780000004,
+          "speedup": 1,
+          "sha256_silver": "63b707f469a63baa8d38121b0e4b7724796d53f3aa66b306b1ed44c179cf506e",
+          "sha256_gold": "2fdace5ad8599149c9ed2b177151881025d895a50738519d9358d537236f87f7",
+          "media_recortada_s": 3.80517346275,
+          "speedup_ic": {
+            "punto": 1,
+            "inferior": 0.9173431667598313,
+            "superior": 1.0951815903245694,
+            "nivel": 0.95
+          }
+        },
+        {
+          "workers": 4,
+          "tiempos_s": [
+            1.278910249,
+            1.311147467,
+            1.277306173,
+            1.426935841,
+            1.5602820240000002,
+            1.5714881250000001,
+            1.728169418,
+            1.525611243,
+            1.524114534,
+            1.53930224
+          ],
+          "mediana_s": 1.5248628885,
+          "speedup": 2.5578639282360633,
+          "sha256_silver": "63b707f469a63baa8d38121b0e4b7724796d53f3aa66b306b1ed44c179cf506e",
+          "sha256_gold": "2fdace5ad8599149c9ed2b177151881025d895a50738519d9358d537236f87f7",
+          "media_recortada_s": 1.4672239653749999,
+          "speedup_ic": {
+            "punto": 2.5934510017204198,
+            "inferior": 2.347416646739822,
+            "superior": 2.836476167766927,
+            "nivel": 0.95
+          }
+        }
+      ],
+      "identicos": true,
+      "sha256": "1f09a8064ee0aed0b3a9a0a90b96f63ce226b45a969dace49f73e45134f26d92",
+      "protocolo": {
+        "calentamiento": 1,
+        "speedup": "mediana con la base / mediana con W (cociente de medianas)",
+        "speedup_ic": "media recortada con la base / media recortada con W, IC bootstrap 95 % (kmeans.ICBootstrapCociente)",
+        "recorte_por_extremo": 0.1,
+        "replicas_bootstrap": 2000,
+        "semilla_bootstrap": 7
+      },
+      "metadatos": {
+        "momento": "2026-11-28T20:12:25.69045328-05:00",
+        "maquina": "rosewt-lenovo",
+        "version_go": "go1.27.4",
+        "gomaxprocs": 14,
+        "cpus_logicas": 14,
+        "commit": "832bb872da228320bfe7170c82a72361f915dc20",
+        "arbol_sucio": false
+      },
+      "configs": {
+        "kmeans": {
+          "ruta": "configs/kmeans.json",
+          "sha256": "a9e48be6dd31906f53a29209a1a5dc7364b4b2110c3f24c9c025e42a3afa9234",
+          "existe": true
+        },
+        "limpieza": {
+          "ruta": "configs/limpieza.json",
+          "sha256": "bf27c7144a64a8c696b66e4c4ac032d2dcfddfd6bcd7c8ffb1496fcd18fafda6",
+          "existe": true
+        }
+      }
+    },
+    {
+      "entrada": "/home/rody/Code/personal/aire-distribuido/data/bronze/1a_Vigilancia y Seguimiento ambiental en la calidad del aire.csv",
+      "bytes": 1317949839,
+      "filas_largas": 2883877,
+      "filas_anchas": 236001,
+      "bloque_bytes": 134217728,
+      "bloques": 10,
+      "chunk": 1000,
+      "repeticiones": 10,
+      "orden": "intercalado: en cada repetición se corre cada W una vez, en el orden de la lista",
+      "cpus": 14,
+      "gomaxprocs": 14,
+      "go": "go1.27.4",
+      "plataforma": "linux/amd64",
+      "host": "rosewt-lenovo",
+      "fecha": "2026-11-28T20:13:23-05:00",
+      "base_workers": 1,
+      "mediciones": [
+        {
+          "workers": 1,
+          "tiempos_s": [
+            4.721077645,
+            4.255689506,
+            3.931473325,
+            4.014985749,
+            3.861687673,
+            4.041836964,
+            3.766965765,
+            3.839064516,
+            3.748095523,
+            3.757052188
+          ],
+          "mediana_s": 3.8965804989999997,
+          "speedup": 1,
+          "sha256_silver": "63b707f469a63baa8d38121b0e4b7724796d53f3aa66b306b1ed44c179cf506e",
+          "sha256_gold": "2fdace5ad8599149c9ed2b177151881025d895a50738519d9358d537236f87f7",
+          "media_recortada_s": 3.9335944607499997,
+          "speedup_ic": {
+            "punto": 1,
+            "inferior": 0.9337699724486345,
+            "superior": 1.0680540369612757,
+            "nivel": 0.95
+          }
+        },
+        {
+          "workers": 4,
+          "tiempos_s": [
+            1.924275369,
+            1.915387977,
+            1.6534178210000001,
+            1.825043744,
+            1.8379757589999999,
+            1.655706879,
+            1.8050367980000002,
+            1.623105859,
+            1.672384474,
+            1.51607114
+          ],
+          "mediana_s": 1.738710636,
+          "speedup": 2.2410747471840966,
+          "sha256_silver": "63b707f469a63baa8d38121b0e4b7724796d53f3aa66b306b1ed44c179cf506e",
+          "sha256_gold": "2fdace5ad8599149c9ed2b177151881025d895a50738519d9358d537236f87f7",
+          "media_recortada_s": 1.7485074138750003,
+          "speedup_ic": {
+            "punto": 2.24968703566001,
+            "inferior": 2.120358448046832,
+            "superior": 2.437472950106105,
+            "nivel": 0.95
+          }
+        }
+      ],
+      "identicos": true,
+      "sha256": "1f09a8064ee0aed0b3a9a0a90b96f63ce226b45a969dace49f73e45134f26d92",
+      "protocolo": {
+        "calentamiento": 1,
+        "speedup": "mediana con la base / mediana con W (cociente de medianas)",
+        "speedup_ic": "media recortada con la base / media recortada con W, IC bootstrap 95 % (kmeans.ICBootstrapCociente)",
+        "recorte_por_extremo": 0.1,
+        "replicas_bootstrap": 2000,
+        "semilla_bootstrap": 7
+      },
+      "metadatos": {
+        "momento": "2026-11-28T20:13:23.140936902-05:00",
+        "maquina": "rosewt-lenovo",
+        "version_go": "go1.27.4",
+        "gomaxprocs": 14,
+        "cpus_logicas": 14,
+        "commit": "832bb872da228320bfe7170c82a72361f915dc20",
+        "arbol_sucio": false
+      },
+      "configs": {
+        "kmeans": {
+          "ruta": "configs/kmeans.json",
+          "sha256": "a9e48be6dd31906f53a29209a1a5dc7364b4b2110c3f24c9c025e42a3afa9234",
+          "existe": true
+        },
+        "limpieza": {
+          "ruta": "configs/limpieza.json",
+          "sha256": "bf27c7144a64a8c696b66e4c4ac032d2dcfddfd6bcd7c8ffb1496fcd18fafda6",
+          "existe": true
+        }
+      }
+    }
+  ],
+  "workers": {
+    "entrada": "/home/rody/Code/personal/aire-distribuido/data/bronze/1a_Vigilancia y Seguimiento ambiental en la calidad del aire.csv",
+    "bytes": 1317949839,
+    "filas_largas": 2883877,
+    "filas_anchas": 236001,
+    "bloque_bytes": 67108864,
+    "bloques": 20,
+    "chunk": 1000,
+    "repeticiones": 10,
+    "orden": "intercalado: en cada repetición se corre cada W una vez, en el orden de la lista",
+    "cpus": 14,
+    "gomaxprocs": 14,
+    "go": "go1.27.4",
+    "plataforma": "linux/amd64",
+    "host": "rosewt-lenovo",
+    "fecha": "2026-11-28T20:14:26-05:00",
+    "base_workers": 1,
+    "mediciones": [
+      {
+        "workers": 1,
+        "tiempos_s": [
+          4.028141986,
+          3.846646142,
+          3.7255645509999997,
+          4.052376348,
+          4.077717002,
+          4.055152908,
+          4.030543888,
+          4.087651088,
+          4.184538181,
+          4.052945525
+        ],
+        "mediana_s": 4.052660936500001,
+        "speedup": 1,
+        "sha256_silver": "63b707f469a63baa8d38121b0e4b7724796d53f3aa66b306b1ed44c179cf506e",
+        "sha256_gold": "2fdace5ad8599149c9ed2b177151881025d895a50738519d9358d537236f87f7",
+        "media_recortada_s": 4.028896860874999,
+        "speedup_ic": {
+          "punto": 1,
+          "inferior": 0.9722409084884828,
+          "superior": 1.029652809379583,
+          "nivel": 0.95
+        }
+      },
+      {
+        "workers": 2,
+        "tiempos_s": [
+          2.363240001,
+          2.057778053,
+          1.9460658400000002,
+          2.231079003,
+          2.411741189,
+          2.584177016,
+          2.35056405,
+          2.49457823,
+          2.525011118,
+          2.456262628
+        ],
+        "mediana_s": 2.387490595,
+        "speedup": 1.6974562936445832,
+        "sha256_silver": "63b707f469a63baa8d38121b0e4b7724796d53f3aa66b306b1ed44c179cf506e",
+        "sha256_gold": "2fdace5ad8599149c9ed2b177151881025d895a50738519d9358d537236f87f7",
+        "media_recortada_s": 2.361281784,
+        "speedup_ic": {
+          "punto": 1.7062329825159908,
+          "inferior": 1.6176096701718008,
+          "superior": 1.8312472885733175,
+          "nivel": 0.95
+        }
+      },
+      {
+        "workers": 4,
+        "tiempos_s": [
+          1.5793376129999999,
+          1.331346384,
+          1.499439749,
+          1.369913819,
+          1.586298583,
+          1.695532692,
+          1.613895967,
+          1.658109487,
+          1.596575746,
+          1.656431881
+        ],
+        "mediana_s": 1.5914371645,
+        "speedup": 2.5465415957992104,
+        "sha256_silver": "63b707f469a63baa8d38121b0e4b7724796d53f3aa66b306b1ed44c179cf506e",
+        "sha256_gold": "2fdace5ad8599149c9ed2b177151881025d895a50738519d9358d537236f87f7",
+        "media_recortada_s": 1.570000355625,
+        "speedup_ic": {
+          "punto": 2.5661757632348685,
+          "inferior": 2.4465849530941552,
+          "superior": 2.7299380003987057,
+          "nivel": 0.95
+        }
+      },
+      {
+        "workers": 8,
+        "tiempos_s": [
+          1.238394682,
+          1.066176655,
+          1.277142636,
+          1.22285055,
+          1.249724738,
+          1.351860909,
+          1.313463021,
+          1.304884168,
+          1.209813841,
+          1.346749769
+        ],
+        "mediana_s": 1.263433687,
+        "speedup": 3.2076562293688475,
+        "sha256_silver": "63b707f469a63baa8d38121b0e4b7724796d53f3aa66b306b1ed44c179cf506e",
+        "sha256_gold": "2fdace5ad8599149c9ed2b177151881025d895a50738519d9358d537236f87f7",
+        "media_recortada_s": 1.270377925625,
+        "speedup_ic": {
+          "punto": 3.171415985438242,
+          "inferior": 3.0554833042260534,
+          "superior": 3.3558618420703237,
+          "nivel": 0.95
+        }
+      },
+      {
+        "workers": 12,
+        "tiempos_s": [
+          1.145615486,
+          0.988199612,
+          1.325480793,
+          1.211985563,
+          1.209678653,
+          1.273391363,
+          1.218021143,
+          1.280313324,
+          1.184724087,
+          1.22152292
+        ],
+        "mediana_s": 1.2150033530000002,
+        "speedup": 3.3355141996056696,
+        "sha256_silver": "63b707f469a63baa8d38121b0e4b7724796d53f3aa66b306b1ed44c179cf506e",
+        "sha256_gold": "2fdace5ad8599149c9ed2b177151881025d895a50738519d9358d537236f87f7",
+        "media_recortada_s": 1.2181565673749999,
+        "speedup_ic": {
+          "punto": 3.3073719493684224,
+          "inferior": 3.176866143360766,
+          "superior": 3.5343456057922147,
+          "nivel": 0.95
+        }
+      }
+    ],
+    "identicos": true,
+    "sha256": "1f09a8064ee0aed0b3a9a0a90b96f63ce226b45a969dace49f73e45134f26d92",
+    "protocolo": {
+      "calentamiento": 1,
+      "speedup": "mediana con la base / mediana con W (cociente de medianas)",
+      "speedup_ic": "media recortada con la base / media recortada con W, IC bootstrap 95 % (kmeans.ICBootstrapCociente)",
+      "recorte_por_extremo": 0.1,
+      "replicas_bootstrap": 2000,
+      "semilla_bootstrap": 7
+    },
+    "metadatos": {
+      "momento": "2026-11-28T20:14:26.215364618-05:00",
+      "maquina": "rosewt-lenovo",
+      "version_go": "go1.27.4",
+      "gomaxprocs": 14,
+      "cpus_logicas": 14,
+      "commit": "832bb872da228320bfe7170c82a72361f915dc20",
+      "arbol_sucio": false
+    },
+    "configs": {
+      "kmeans": {
+        "ruta": "configs/kmeans.json",
+        "sha256": "a9e48be6dd31906f53a29209a1a5dc7364b4b2110c3f24c9c025e42a3afa9234",
+        "existe": true
+      },
+      "limpieza": {
+        "ruta": "configs/limpieza.json",
+        "sha256": "bf27c7144a64a8c696b66e4c4ac032d2dcfddfd6bcd7c8ffb1496fcd18fafda6",
+        "existe": true
+      }
+    }
+  }
+}
