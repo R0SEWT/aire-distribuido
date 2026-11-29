@@ -1,5 +1,5 @@
 # Las bases del sistema después de un recorrido hecho desde la interfaz
-# Fecha: 2026-11-28 19:50 -05 · máquina: A019803 · commit: 832bb87 (develop) · Compose: proyecto aire-tb2-bases, levantado limpio con --scale nodo=2
+# Fecha: 2026-11-28 19:50 -05 · máquina: rosewt-lenovo · commit: 832bb87 (develop) · Compose: proyecto aire-tb2-bases, levantado limpio con --scale nodo=2
 # Recorrido, como admin desde la UI: cargar el escenario (667 lecturas del 14 y 15/12/2021); simular un día (CA-ESP-01, 21/12/2021,
 # 48 lecturas); una lectura a mano (CA-AYAS-01, 16/12/2021 01:00, PM2.5 2.8 y PM10 3.3, la real del silver); un entrenamiento desde
 # Entrenamiento con 2 nodos, 1 réplica y semilla 42, que dejó activo su modelo; y otra lectura a mano después (CA-AYAS-01, 16/12/2021
