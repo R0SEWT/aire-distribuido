@@ -460,18 +460,28 @@ de 65 y un PM10 de 187 microgramos, por encima de las dos líneas del ECA. Es lo
 junto a cada estación, y la señal temprana que describimos al final.
 :::
 
-## {background-color="#10233B" .center}
+## El pipeline de un entrenamiento, de la UI a los nodos
 
 [Julio]{.quien}
 
 [4 · La distribución]{.eyebrow}
 
-::: {.pregunta}
-Entre máquinas: sockets TCP, un protocolo de mensajes y una barrera con plazo
-:::
+![](../../diagramas/pipeline-entrenamiento.png){.figura style="max-height: 545px;"}
+
+[`docs/diagramas/pipeline-entrenamiento.png`. La misma corrida, en secuencia, está en el respaldo. Alt + clic amplía.]{.nota}
 
 ::: notes
-[0:05 · Julio] Ahora, entre máquinas.
+[0:40 · Julio] Ahora, entre máquinas. Este es el camino completo de un entrenamiento.
+El admin lo pide desde la SPA con un POST y su JWT. El handler valida, toma el semáforo, pide K nodos
+libres al pool, crea el entrenamiento en MongoDB, lanza la goroutine correr y responde 202.
+Los nodos ya estaban conectados: cada uno marcó con DialContext a api:7070, y el pool, que escucha
+con net.Listen, hizo Accept y esperó su HOLA en una goroutine por conexión.
+El coordinador les manda CARGAR, y después una ronda por iteración: una goroutine por nodo escribe
+ITERAR en su socket y lee el PARCIAL, y un WaitGroup espera a todas. Dentro de cada nodo, su worker
+pool: un canal de chunks, W goroutines y otro WaitGroup.
+Después de la barrera, Fusionar en orden de nodo y CerrarIteracion; cada ronda va a MongoDB, a Redis y
+por el WebSocket a la pantalla. Al final, FIN a los nodos y, si coincide con el secuencial, el modelo
+nuevo queda activo.
 :::
 
 ## Los sockets: la API escucha, el nodo llama
@@ -1281,6 +1291,12 @@ COPY --from=build /out/bin/ /usr/local/bin/
 :::
 
 [Capturas de la corrida de punta a punta del 27/11/2026 sobre el Docker Compose del repo, con dos nodos.]{.nota}
+
+## Una corrida, en secuencia {.respaldo}
+
+[Respaldo · docs/diagramas/secuencia-entrenamiento.png]{.eyebrow}
+
+![](../../diagramas/secuencia-entrenamiento.png){.figura style="max-height: 545px;"}
 
 ## Impacto: la pantalla de la app {.respaldo}
 

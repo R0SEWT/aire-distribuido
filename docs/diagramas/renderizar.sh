@@ -7,6 +7,9 @@
 #   drawio -x -f png -e -b 12 -s 3 -o secuencia-iteracion.png secuencia-iteracion.drawio
 #   drawio -x -f png -e -b 12 -s 2 -o pipeline-datos.png pipeline-datos.drawio
 #   drawio -x -f png -e -b 12 -s 2 -o pipeline-cargador.png pipeline-cargador.drawio
+# El pipeline de un entrenamiento y su secuencia salen de generar-entrenamiento.py (python3 generar-entrenamiento.py .):
+#   drawio -x -f png -e -b 12 -s 2 -o pipeline-entrenamiento.png pipeline-entrenamiento.drawio
+#   drawio -x -f png -e -b 12 -s 2 -o secuencia-entrenamiento.png secuencia-entrenamiento.drawio
 #
 # Usa el Mermaid que trae Quarto (el mismo que dibuja los diagramas del informe)
 # en una página HTML mínima, la captura con Chrome sin cabeza y recorta el
