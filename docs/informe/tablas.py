@@ -3316,6 +3316,7 @@ class Informe:
             "estaciones_redis": r"--pattern 'estacion:\*' \| wc -l\n(\d+)",
             "iter_punto": r'GET entrenamiento:\S+\n\{"iter":(\d+)',
             "activo": r'GET modelo:activo.*\n\{"_id":"([^"]+)"',
+            "esp": r'estacion:"CA-ESP-01".*?\n  pm10: ([\d.]+),.*?media_24h: \{\s*pm2_5: [\d.]+,\s*pm10: ([\d.]+),',
         }
         m = {k: re.search(r, t, re.S) for k, r in patrones.items()}
         for k, x in m.items():
@@ -3334,6 +3335,7 @@ class Informe:
             "iteraciones": m["iteraciones"].group(1), "modelo_posterior": m["posterior"].group(1),
             "modelo_activo": m["activo"].group(1), "estaciones_redis": m["estaciones_redis"].group(1),
             "iter_punto": m["iter_punto"].group(1),
+            "esp_pm10": decimal(float(m["esp"].group(1)), 1), "esp_media_pm10": decimal(float(m["esp"].group(2)), 1),
         }
 
     # Las mediciones de rendimiento (observación del docente al TB2, issue #132). El consolidado lo escribe
@@ -3472,7 +3474,10 @@ class Informe:
                    fuente=fuente_carg[:-1] + f"; la primera serie, `reports/benchmark_cargador.json` ({dia(p1['fecha'])}, {maquina(p1)}, "
                                              f"commit `{p1['commit'][:7]}`), es la de la PC3.",
                    nota="Mediana de cada configuración; el speedup es contra 1 worker de la misma serie. Las tres series son de días y "
-                        "condiciones distintas: se comparan dentro de cada serie, no entre ellas.")
+                        "condiciones distintas: se comparan dentro de cada serie, no entre ellas. La @tbl-cargador-bloques y esta son "
+                        "corridas distintas del mismo día (`scripts/benchmark-bloques.py` y `cmd/cargar -bench`): por eso la misma "
+                        f"configuración en Linux, 64 MiB con 1 worker, da {tiempo(bl[64]['mediana_s_1_worker'])} s en una y "
+                        f"{tiempo(por['lx'][1]['mediana_s'])} s en la otra.")
 
         # 4. Las cifras que cita el texto.
         r = {(x["nodos"], x["replicas"]): x for x in res}

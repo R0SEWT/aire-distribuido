@@ -13,21 +13,21 @@ el orden de la rúbrica del Trabajo Final y de los puntos de cada entregable.
 | Criterio de la rúbrica o punto del enunciado | Dónde está en este informe |
 |:---|:---|
 | **Rúbrica del Trabajo Final** | |
-| Planteamiento: problema, *dataset*, diagrama de arquitectura detallado, restricciones del trabajo | El problema y la pregunta en la @sec-pregunta; el caso y la arquitectura en la @sec-caso (@fig-arquitectura); el despliegue en la @fig-despliegue |
-| Implementación: carga concurrente de más de 1 M de registros, entrenamiento paralelo con goroutines, Docker, puertos, canales, API que consume el frontend, predicciones en tiempo real y métricas | Carga: @sec-limpieza y @sec-paralelizacion. Entrenamiento distribuido y sockets: @sec-distribucion y @sec-sockets. Docker: @sec-despliegue. API: @sec-api, con el camino al clúster en la @sec-camino |
+| Planteamiento: problema, *dataset*, diagrama de arquitectura detallado, restricciones del trabajo | El problema y la pregunta en la @sec-pregunta; el caso y la arquitectura en la @sec-caso (@fig-arquitectura); el pipeline y la secuencia de un entrenamiento en la @sec-pipeline-entrenamiento; el despliegue en la @fig-despliegue |
+| Implementación: carga concurrente de más de 1 M de registros, entrenamiento paralelo con goroutines, Docker, puertos, canales, API que consume el frontend, predicciones en tiempo real y métricas | Carga: @sec-limpieza y @sec-paralelizacion. Entrenamiento distribuido y sockets: @sec-distribucion y @sec-sockets. Docker: @sec-despliegue. API: @sec-api, con el camino al clúster en la @sec-camino. Métricas de rendimiento: @sec-metricas-tb2 |
 | Interfaz: framework, menú, parámetros desde la interfaz, tiempo real, experiencia de usuario, impacto social | @sec-frontend: módulos (@tbl-modulos), experiencia de usuario (@sec-ux) y tiempo real (@sec-tiempo-real) |
 | Informe: estructura, resultados y conclusiones, historial de versiones con Git Flow, Kanban, participación | Este documento; historial en el Anexo C, Kanban en el Anexo B, participación en el Anexo D |
 | Video de 6 minutos | Anexo A |
 | **Entregable 3 (TB2)** | |
 | Desarrollo del frontend web, con un diseño adecuado a la experiencia del usuario final | @sec-frontend |
 | Integración del frontend con la API concentradora y políticas de seguridad de la API | @sec-integracion: un solo origen (@sec-mismo-origen), políticas (@tbl-politicas) y su prueba (@sec-politicas-probadas) |
-| Evaluación experimental: datos de prueba, pruebas de funcionalidad, respuesta a la pregunta de impacto social | @sec-evaluacion: datos de prueba (@tbl-series), pruebas (@sec-pruebas-funcionalidad), latencia (@sec-latencia-tb2) e impacto (@sec-impacto) |
+| Evaluación experimental: datos de prueba, pruebas de funcionalidad, respuesta a la pregunta de impacto social | @sec-evaluacion: datos de prueba (@tbl-series), pruebas (@sec-pruebas-funcionalidad), latencia (@sec-latencia-tb2), métricas de rendimiento (@sec-metricas-tb2) e impacto (@sec-impacto) |
 | Documentación: el informe final contiene los entregables con las correcciones | Este documento; las correcciones en la @sec-correcciones |
 | GitHub, Kanban y reporte de participación | Anexos A a D |
 | **Entregable 2 (PC4)** | |
 | Distribución: clúster de nodos, topología de red y funcionamiento en Go | @sec-distribucion: topología (@sec-topologia), sockets y puertos (@sec-sockets), barrera, fusión y fallas |
 | API: Swagger, funcionamiento en Go, menos de 100 ms, pruebas con Postman | @sec-api: Swagger (@sec-swagger), servidor (@sec-servidor), latencia (@sec-latencia) y Postman (@sec-postman) |
-| Bases de datos: entidades y registros | @sec-bases |
+| Bases de datos: entidades y registros | @sec-bases; lo que guardan los flujos del TB2, en la @sec-registros-tb2 |
 | Evidencias de implementación y pruebas de funcionamiento | @sec-evidencias-pc4 |
 | **Entregable 1 (PC3)** | |
 | Caso, problema, motivación y pregunta de impacto social | @sec-caso y @sec-pregunta |

@@ -24,7 +24,7 @@ desplegado con Docker Compose.
 3. Mostrar los resultados en tiempo real: el estado de las estaciones y las rondas de un
    entrenamiento por WebSocket, con parámetros ingresados desde la interfaz.
 4. Evaluar el sistema con datos de prueba reales y resultados esperados calculados sin la API,
-   pruebas de funcionalidad de punta a punta y la latencia por el camino del navegador.
+   pruebas de funcionalidad de punta a punta y la latencia pasando por el servidor web de la interfaz.
 5. Responder la pregunta de impacto social con las lecturas reales: cuánto tiempo, dónde y junto a
    qué actividad se superó el ECA, con cuánta anticipación lo anuncian las señales y a quién podría
    beneficiar un aviso.

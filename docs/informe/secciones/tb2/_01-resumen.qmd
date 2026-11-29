@@ -19,7 +19,8 @@ la tabla, sincroniza cada iteración con una barrera con plazo y fusiona sus sum
 de nodo; con un nodo, el modelo es el de una sola máquina bit a bit. La API REST, con JWT y Swagger,
 es el coordinador del clúster, guarda en MongoDB y Redis y predice sin pasar por el clúster: con
 {{< meta cifras.frontend.clientes_max >}} clientes a la vez, el percentil 99 de una predicción es de
-{{< meta cifras.frontend.p99_caddy_max >}} ms por el camino del navegador, frente al límite de 100 ms.
+{{< meta cifras.frontend.p99_caddy_max >}} ms pasando por el servidor web de la interfaz, medido en la misma máquina,
+frente al límite de 100 ms.
 **Interfaz (TB2).** Una SPA en React con los módulos del enunciado (ingreso, panel con el mapa de las
 estaciones, simulación, entrenamiento y administración del clúster) se actualiza en tiempo real por
 WebSocket y se sirve desde el mismo origen que la API, con JWT por rol, CORS cerrado y cabeceras de

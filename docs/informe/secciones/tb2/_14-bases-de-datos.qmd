@@ -224,6 +224,9 @@ otra lectura a mano. Los comandos y sus salidas están completos en `docs/inform
   {{< meta cifras.bases.estaciones_predicciones >}} estaciones, con cuántas encendieron la alerta en cada una.
 - **Las predicciones** (@lst-salida-bases-predicciones). La última de CA-ESP-01 es la del día simulado, con su
   media de 24 horas, la alerta encendida, la banda INCA y el modelo sembrado, que era el activo entonces. La
+  lectura de esa hora es baja (PM10 de {{< meta cifras.bases.esp_pm10 >}} µg/m³), pero la alerta sigue
+  encendida porque es de la media de 24 horas, que todavía está sobre el ECA
+  ({{< meta cifras.bases.esp_media_pm10 >}} µg/m³ de PM10). La
   más reciente de todas, la lectura a mano posterior al entrenamiento, ya lleva el modelo que entrenaron los
   nodos: `{{< meta cifras.bases.modelo_posterior >}}`.
 - **El entrenamiento** (@lst-salida-bases-entrenamiento). `{{< meta cifras.bases.entrenamiento >}}`, con los

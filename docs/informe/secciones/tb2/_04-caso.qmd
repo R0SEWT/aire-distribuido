@@ -225,6 +225,6 @@ Capas de datos (medallón) y quién produce cada una
   entrega sale de `release/pc3` hacia `main` (@sec-evidencias).
 - **Los datos no se versionan**: el CSV pesa 1,3 GB; el repositorio lleva solo una muestra pequeña
   en `data/sample/` para las pruebas y la integración continua.
-- **Capturas reales** de la terminal para cada ejecución que cita el informe. En la PC4, las salidas de
+- **Salidas reales** de cada ejecución que cita el informe. En la PC4, las salidas de
   los pedidos se volcaron a imagen, con el pedido a la vista, y se dice así donde aparecen; en el
   TB2, las salidas van como texto y las capturas son de la interfaz real.

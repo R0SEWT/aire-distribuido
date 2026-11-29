@@ -671,6 +671,8 @@ cifras:
     modelo_activo: "entrenado-e-20261128-1949"
     estaciones_redis: "14"
     iter_punto: "44"
+    esp_pm10: "4,8"
+    esp_media_pm10: "131,9"
   metricas:
     n: "12"
     ent_fecha: "28/11/2026"
