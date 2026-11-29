@@ -50,8 +50,9 @@ y en el mismo orden, y cada una cita la tabla, la figura, la prueba o la medici�
    diferencias en la media, la alerta, la banda INCA o el régimen (@lst-salida-series). Las
    {{< meta cifras.pruebas_tb2.go_repo >}} pruebas de Go corren con el detector de carreras
    (@lst-salida-go-test), y el recorrido de la @tbl-punta-a-punta, del navegador a los nodos y a las bases,
-   tiene una captura por paso; lo que esos flujos dejan en MongoDB y en Redis está en la
-   @sec-registros-tb2. Con {{< meta cifras.frontend.clientes_max >}} clientes a la vez, el percentil 99 de
+   tiene una captura por paso. Lo que esos flujos dejan en MongoDB y en Redis se consultó en las dos bases
+   (@sec-registros-tb2): hasta la predicción posterior al entrenamiento, que ya lleva el modelo que
+   entrenaron los nodos (@lst-salida-bases-predicciones). Con {{< meta cifras.frontend.clientes_max >}} clientes a la vez, el percentil 99 de
    una predicción por Caddy fue de {{< meta cifras.frontend.p99_caddy_max >}} ms, con
    {{< meta cifras.frontend.errores >}} errores (@tbl-latencia-tb2); desde una laptop en Lima contra el
    despliegue público, unos {{< meta cifras.latencia_tb2.remota_p50_salud >}} ms, casi todos de red. Las

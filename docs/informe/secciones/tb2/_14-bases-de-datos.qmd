@@ -200,8 +200,7 @@ Captura real de pantalla: `redis-cli GET entrenamiento:<id>:punto`: `iter` y los
 
 Los registros de la @sec-registros son de la PC4, de antes de la interfaz. La @tbl-flujos-bases dice qué
 escribe en cada base cada flujo del TB2 y qué pantalla lo dispara; las consultas que siguen son la prueba,
-sobre un Compose real, después del recorrido de punta a punta de la @tbl-punta-a-punta hecho desde la
-interfaz.
+sobre un Compose real, después de un recorrido hecho desde la interfaz.
 
 ::: {#tbl-flujos-bases tbl-colwidths="[22,22,30,26]"}
 | Flujo (pantalla) | Pedido a la API | MongoDB | Redis |
@@ -214,12 +213,42 @@ interfaz.
 Qué escribe y qué lee cada flujo del TB2 en MongoDB y en Redis
 :::
 
-:::: {si-falta="salidas-tb2/bases.txt"}
-::: {.callout-warning title="PENDIENTE"}
-Salida real de texto: las consultas a MongoDB y a Redis después del recorrido desde la interfaz (el
-escenario, un día simulado de CA-ESP-01, una lectura a mano y un entrenamiento lanzado desde la pantalla
-Entrenamiento con dos nodos, con una predicción después de él). Va en `docs/informe/salidas-tb2/bases.txt`,
-en el formato de `capturas/pc4/mongo.txt`; la produce la sesión del frontend (rama
-`feature/tb2-captura-bases`) y se incluye con `tablas.py`.
-:::
-::::
+Las consultas se hicieron el {{< meta cifras.bases.fecha >}} en `{{< meta cifras.bases.maquina >}}`, sobre el
+commit `{{< meta cifras.bases.commit >}}` de `develop`, con el Compose levantado limpio y dos nodos. Antes, un
+administrador hizo el recorrido desde la interfaz: cargó el escenario, simuló un día de CA-ESP-01, mandó una
+lectura a mano, lanzó un entrenamiento desde la pantalla Entrenamiento y, ya con el modelo nuevo activo, mandó
+otra lectura a mano. Los comandos y sus salidas están completos en `docs/informe/salidas-tb2/bases.txt`.
+
+- **MongoDB** (@lst-salida-bases-mongo). Las cinco colecciones tienen documentos. Hay
+  {{< meta cifras.bases.predicciones >}} predicciones, una por lectura enviada, de
+  {{< meta cifras.bases.estaciones_predicciones >}} estaciones, con cuántas encendieron la alerta en cada una.
+- **Las predicciones** (@lst-salida-bases-predicciones). La última de CA-ESP-01 es la del día simulado, con su
+  media de 24 horas, la alerta encendida, la banda INCA y el modelo sembrado, que era el activo entonces. La
+  más reciente de todas, la lectura a mano posterior al entrenamiento, ya lleva el modelo que entrenaron los
+  nodos: `{{< meta cifras.bases.modelo_posterior >}}`.
+- **El entrenamiento** (@lst-salida-bases-entrenamiento). `{{< meta cifras.bases.entrenamiento >}}`, con los
+  parámetros que se ingresaron en la pantalla, sus {{< meta cifras.bases.nodos >}} nodos y el rango de filas
+  que le tocó a cada uno, sus rondas (aquí las dos primeras, con la inercia y el tiempo de cada nodo), las
+  {{< meta cifras.bases.iteraciones >}} iteraciones, el motivo de parada, la diferencia con el K-Means
+  secuencial y el modelo que activó.
+- **Los modelos** (@lst-salida-bases-modelos). El sembrado y el entrenado, con la misma receta y el mismo gold
+  (su huella `gold_sha256`); solo el entrenado tiene `activo: true`.
+- **Los eventos del clúster** (@lst-salida-bases-eventos). Las bajas de los dos nodos al terminar el
+  entrenamiento y sus altas cuando vuelven a llamar al coordinador.
+- **Redis** (@lst-salida-bases-redis). Las tres familias de claves: `modelo:activo`, el punto de control del
+  entrenamiento y {{< meta cifras.bases.estaciones_redis >}} estados de estación, uno por cada estación que
+  recibió lecturas. El estado de CA-ESP-01 es el de su lectura más reciente, el mismo de su última predicción
+  en MongoDB; el punto de control guarda la última ronda (la {{< meta cifras.bases.iter_punto >}}) con sus
+  centroides; y `modelo:activo` es la copia del modelo entrenado, `{{< meta cifras.bases.modelo_activo >}}`.
+
+{{< include generado/tablas/salida_bases_mongo.md >}}
+
+{{< include generado/tablas/salida_bases_predicciones.md >}}
+
+{{< include generado/tablas/salida_bases_entrenamiento.md >}}
+
+{{< include generado/tablas/salida_bases_modelos.md >}}
+
+{{< include generado/tablas/salida_bases_eventos.md >}}
+
+{{< include generado/tablas/salida_bases_redis.md >}}

@@ -3207,6 +3207,23 @@ class Informe:
          [("orden", r"-X OPTIONS", 4), ("orden", r"api/metricas +# sin token", 4), ("orden", r"auth/invitado", 2),
           ("orden", r"TOKEN_INVITADO", 3)],
          "Las políticas de la API probadas contra el despliegue público: un origen ajeno, sin token, el invitado y su rol"),
+        # MongoDB y Redis después de un recorrido hecho desde la interfaz (observación del docente al TB2, issue #132).
+        ("salida_bases_mongo", "lst-salida-bases-mongo", "bases.txt", [("orden", r"countDocuments", 6), ("orden", r"aggregate\(", 16)],
+         "MongoDB después del recorrido desde la interfaz: documentos por colección, y predicciones y alertas por estación"),
+        ("salida_bases_predicciones", "lst-salida-bases-predicciones", "bases.txt",
+         [("orden", r'estacion:"CA-ESP-01"', 20), ("orden", r"predicciones\.find\(\)\.sort", 20)],
+         "Dos predicciones guardadas: la última de CA-ESP-01, del día simulado, y la más reciente, posterior al entrenamiento"),
+        ("salida_bases_entrenamiento", "lst-salida-bases-entrenamiento", "bases.txt", [("orden", r"db\.entrenamientos\.find", 61)],
+         "El entrenamiento lanzado desde la interfaz: sus nodos y rangos, sus dos primeras rondas y su resultado"),
+        ("salida_bases_modelos", "lst-salida-bases-modelos", "bases.txt", [("orden", r"db\.modelos\.find", 49)],
+         "Los modelos guardados (sin los arreglos de centroides y de estandarización) y cuál está activo"),
+        ("salida_bases_eventos", "lst-salida-bases-eventos", "bases.txt", [("orden", r"db\.eventos_cluster\.find", 29)],
+         "Los eventos del clúster más recientes: las bajas de los nodos al terminar el entrenamiento y sus altas al volver"),
+        ("salida_bases_redis", "lst-salida-bases-redis", "bases.txt",
+         [("orden", r"DBSIZE", 2), ("orden", r"--pattern 'modelo", 2), ("orden", r"--pattern 'entrenamiento", 2),
+          ("orden", r"--pattern 'estacion", 2), ("orden", r"GET estacion:CA-ESP-01", 2), ("orden", r"GET entrenamiento:", 2),
+          ("orden", r"GET modelo:activo", 2)],
+         "Redis después del recorrido: las claves, el estado de CA-ESP-01, el punto de control y el modelo activo"),
     ]
 
     # Las salidas reales que deja la sesión del frontend en capturas/tb2/ (su índice: capturas/tb2/README.md).
@@ -3278,6 +3295,45 @@ class Informe:
         else:
             self.faltantes.append("docs/informe/capturas/tb2/pruebas/web-pruebas.txt")
         self.cifras["frontend"] = v
+
+    def bases_tb2(self) -> None:
+        """salidas-tb2/bases.txt: MongoDB y Redis después de un recorrido desde la interfaz. Las cifras que cita el
+        texto (de dónde sale la captura, los conteos y los identificadores) se leen del mismo archivo."""
+        import re
+        o = "docs/informe/salidas-tb2/bases.txt"
+        ruta = AQUI / "salidas-tb2" / "bases.txt"
+        if not ruta.exists():
+            self.faltantes.append(o)
+            return
+        t = ruta.read_text(encoding="utf-8")
+        patrones = {
+            "cabecera": r"# Fecha: (\d{4})-(\d\d)-(\d\d) [^·]*· máquina: (\S+) · commit: (\w+)",
+            "entrenamiento": r"_id: '(e-[\d-]+)',\s*\n\s*inicio:",
+            "nodos": r"parametros: \{\s*nodos: (\d+),",
+            "iteraciones": r"rondas: \[.*?\n  iteraciones: (\d+),",
+            "posterior": r"predicciones\.find\(\)\.sort.*?modelo_id: '([^']+)'",
+            "estaciones_redis": r"--pattern 'estacion:\*' \| wc -l\n(\d+)",
+            "iter_punto": r'GET entrenamiento:\S+\n\{"iter":(\d+)',
+            "activo": r'GET modelo:activo.*\n\{"_id":"([^"]+)"',
+        }
+        m = {k: re.search(r, t, re.S) for k, r in patrones.items()}
+        for k, x in m.items():
+            if x is None:
+                self.problema(o, f"no se encontró «{k}»: ¿cambió la salida?")
+        if any(x is None for x in m.values()):
+            return
+        conteos = dict(re.findall(r"^(estaciones|predicciones|modelos|entrenamientos|eventos_cluster) +(\d+)$", t, re.M))
+        bloque = t.split("aggregate(", 1)[1].split("\n$ ", 1)[0]
+        por_estacion = re.findall(r"^(CA-\S+) +(\d+) +(\d+)$", bloque, re.M)
+        a, mes, dia, maquina, commit = m["cabecera"].groups()
+        self.cifras["bases"] = {
+            "fecha": f"{dia}/{mes}/{a}", "maquina": maquina, "commit": commit,
+            "predicciones": entero(int(conteos["predicciones"])), "estaciones_predicciones": entero(len(por_estacion)),
+            "entrenamiento": m["entrenamiento"].group(1), "nodos": m["nodos"].group(1),
+            "iteraciones": m["iteraciones"].group(1), "modelo_posterior": m["posterior"].group(1),
+            "modelo_activo": m["activo"].group(1), "estaciones_redis": m["estaciones_redis"].group(1),
+            "iter_punto": m["iter_punto"].group(1),
+        }
 
     FRAGMENTOS_TB2 = [
         # Sockets: quién escucha, quién llama, en qué puerto y cómo viajan los mensajes.
@@ -3459,6 +3515,7 @@ def main() -> int:
     inf.pruebas_tb2()
     inf.constantes_pc4(inf.CONSTANTES_TB2, "tb2")
     inf.salidas(inf.SALIDAS_TB2, "salidas-tb2")
+    inf.bases_tb2()
     inf.salidas(inf.SALIDAS_TB2_FRONTEND, "capturas/tb2")
     inf.latencia_frontend()
     inf.fragmentos(inf.FRAGMENTOS_TB2)
