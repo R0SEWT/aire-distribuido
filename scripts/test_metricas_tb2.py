@@ -76,6 +76,45 @@ class Consolidado(unittest.TestCase):
         self.assertEqual(m.SALIDA.read_text(encoding="utf-8"), texto, "python3 scripts/metricas_tb2.py")
 
 
+class CorridasQueNoTerminaron(unittest.TestCase):
+    """medir_entrenamiento.py registra las corridas que no terminan; el consolidador no se cae con ellas."""
+
+    def informe_con_fallidas(self, quitar_workers_de_todas=False):
+        d = json.loads((m.RAIZ / "reports/entrenamiento_compose.json").read_text(encoding="utf-8"))
+        base = d["corridas"][0]
+        # Como las guarda medir(): un pedido que falla, sin workers_por_nodo ni tiempos…
+        d["corridas"].append({"id": None, "nodos": 3, "replicas": 50, "filas": base["filas"] * 50, "estado": "error_cliente",
+                              "error": "RuntimeError: POST /api/entrenamientos: HTTP 422", "ms_total": None,
+                              "carga_antes": [1.0, 1.0, 1.0], "carga_despues": [1.0, 1.0, 1.0]})
+        # …y un abortado, que la API da sin ms_total.
+        d["corridas"].append({**base, "id": "e-abortado", "estado": "abortado", "error": "el nodo n2 se desconectó",
+                              "ms_total": None, "iteraciones": None, "dif_secuencial": None})
+        if quitar_workers_de_todas:
+            for c in d["corridas"]:
+                c.pop("workers_por_nodo", None)
+        return d
+
+    def test_una_corrida_sin_workers_por_nodo_no_impide_consolidar(self):
+        d = self.informe_con_fallidas()
+        x = m.medicion_de_entrenamiento(d, {"archivo": "reports/entrenamiento_compose.json", "sha256": "0" * 64})
+        terminadas = sum(c["estado"] == "terminado" for c in d["corridas"])
+        self.assertEqual(x["cifras"]["terminadas"], terminadas)
+        self.assertEqual(x["cifras"]["corridas"], terminadas + 2)
+        self.assertEqual([f["estado"] for f in x["cifras"]["fallidas"]], ["error_cliente", "abortado"])
+        self.assertIn("HTTP 422", x["cifras"]["fallidas"][0]["error"])
+        self.assertEqual(x["cifras"]["resumen"], d["resumen"])  # las cifras siguen siendo las del medidor
+
+    def test_sin_workers_en_ninguna_corrida_usa_los_del_pool(self):
+        d = self.informe_con_fallidas(quitar_workers_de_todas=True)
+        x = m.medicion_de_entrenamiento(d, {"archivo": "reports/entrenamiento_compose.json", "sha256": "0" * 64})
+        workers = sorted({n["workers"] for n in d["pool"]})
+        self.assertIn(f"cada uno usa {'/'.join(map(str, workers))} workers", x["interpretacion"])
+
+    def test_con_los_datos_actuales_no_hay_fallidas(self):
+        x = next(x for x in m.consolidar()["mediciones"] if x["id"] == "entrenamiento_compose")
+        self.assertEqual(x["cifras"]["fallidas"], [])
+
+
 class NombreDeMaquina(unittest.TestCase):
     """scripts/maquina.py: la etiqueta de inventario del equipo del trabajo no va al repo."""
 

@@ -179,10 +179,21 @@ def kmeans_distribuido_local():
 
 def entrenamiento_compose():
     ruta = "reports/entrenamiento_compose.json"
-    d = leer(ruta)
+    return medicion_de_entrenamiento(leer(ruta), fuente(ruta))
+
+
+def medicion_de_entrenamiento(d, fuente_del_informe):
+    """La medición de reports/entrenamiento_compose.json. Una corrida que no terminó (abortado, o error_cliente
+    si falló el pedido: scripts/medir_entrenamiento.py) puede no traer workers_por_nodo ni tiempos: no entra en
+    las cifras, va en "fallidas" y no impide consolidar el resto."""
     m = d["metadatos"]
-    cargas = [c["carga_antes"][0] for c in d["corridas"]] + [c["carga_despues"][0] for c in d["corridas"]]
-    workers = sorted({w for c in d["corridas"] for w in c["workers_por_nodo"].values()})
+    cargas = [x for c in d["corridas"] for x in (c.get("carga_antes") or [None])[:1] + (c.get("carga_despues") or [None])[:1]
+              if x is not None]
+    # Los workers de cada nodo, de las corridas que los registraron; si ninguna, del pool del informe.
+    workers = sorted({w for c in d["corridas"] for w in (c.get("workers_por_nodo") or {}).values()}
+                     or {n["workers"] for n in d["pool"]})
+    fallidas = [{"id": c.get("id"), "nodos": c["nodos"], "replicas": c["replicas"], "estado": c["estado"], "error": c.get("error")}
+                for c in d["corridas"] if c["estado"] != "terminado"]
     return {
         "id": "entrenamiento_compose",
         "interpretacion": (
@@ -193,15 +204,16 @@ def entrenamiento_compose():
             "barrera_laboratorio da la latencia de la barrera con 3 y 4 PC del laboratorio."),
         "que": "Entrenamiento distribuido por la API real del Compose (coordinador en la API, nodos en contenedores): "
                "ms_total leído de MongoDB, por nodos y réplicas, con repeticiones",
-        "fuente": fuente(ruta),
+        "fuente": fuente_del_informe,
         "procedencia": procedencia(m["maquina"], m["momento"], m["commit"], m["comando"], d["parametros"]["repeticiones"],
                                    {"al_empezar": m["carga_al_empezar"], "al_terminar": m["carga_al_terminar"],
-                                    "max_1min_durante": max(cargas), "por_corrida": "carga_antes y carga_despues de cada corrida, en la fuente"},
+                                    "max_1min_durante": max(cargas, default=None), "por_corrida": "carga_antes y carga_despues de cada corrida, en la fuente"},
                                    cpus_logicas=m["cpus_logicas"], arbol_sucio=m["arbol_sucio"],
                                    pool=d["pool"]),
         "cifras": {"medicion": d["medicion"], "resumen": d["resumen"],
                    "terminadas": sum(c["estado"] == "terminado" for c in d["corridas"]),
-                   "corridas": len(d["corridas"])},
+                   "corridas": len(d["corridas"]),
+                   "fallidas": fallidas},
     }
 
 
