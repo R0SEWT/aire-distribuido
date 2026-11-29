@@ -1,59 +1,96 @@
-<!-- g) Conclusiones del Entregable 3. El título «Conclusiones» lo pone informe-tb2.qmd; las de la PC4 y la PC3 se
-incluyen después, como se entregaron. -->
+<!-- g) Conclusiones del Entregable 3: una por objetivo específico del TB2 (@sec-objetivos-tb2), con el mismo
+número y en el mismo orden, cada una con la prueba que la sostiene (observación del docente al TB2, issue #132).
+El título «Conclusiones» lo pone informe-tb2.qmd; las de la PC4 y la PC3 se incluyen después, como se
+entregaron. -->
 
 ## Del Entregable 3 (TB2) {.unnumbered}
 
-1. **El sistema se puede usar sin programar.** La interfaz cubre los cuatro módulos del enunciado y
-   la visualización del impacto (@tbl-modulos), y cada pantalla dice en una frase qué significa cada
-   número y de dónde sale. También muestra lo que no se sabe: las
-   {{< meta cifras.impacto.estaciones_sin_pm >}} estaciones que no miden PM por hora aparecen en el
-   mapa, apagadas, porque de una zona sin datos no se puede afirmar que el aire esté limpio.
+Hay una conclusión por cada objetivo específico del Entregable 3 (@sec-objetivos-tb2), con el mismo número
+y en el mismo orden, y cada una cita la tabla, la figura, la prueba o la medición que la sostiene.
 
-2. **El tiempo real cuesta milisegundos y no tocó el camino de la predicción.** El evento
-   `estacion.regimen` sale del mismo escritor que guarda cada predicción, después de responder: una
-   lectura que manda un administrador le llega a un invitado conectado en otra sesión en
-   {{< meta cifras.frontend.ws_evento_p50 >}} ms de mediana, y las {{< meta cifras.frontend.ws_lecturas >}} lecturas medidas tuvieron su evento. El
-   hub que lo reparte es el de la PC4, que nunca espera a un cliente lento.
+1. **La interfaz cubre los módulos del enunciado y se usa sin programar.** Es una SPA en React
+   {{< meta cifras.tb2.react >}} con un menú de pantallas: el ingreso, el panel con el mapa de las
+   {{< meta cifras.impacto.estaciones_ficha >}} estaciones, el detalle de una estación, la simulación, el
+   entrenamiento, el clúster (con el número de nodos, el CPU del coordinador, la latencia por ruta y los
+   *logs* del clúster) y el impacto (@tbl-modulos). Cada cifra importante va con una frase que dice qué
+   significa y de dónde sale, el color nunca va solo y lo que no se sabe también se muestra: las
+   {{< meta cifras.impacto.estaciones_sin_pm >}} estaciones que no miden PM por hora aparecen en el mapa,
+   apagadas, porque de una zona sin datos no se puede afirmar que el aire esté limpio (@sec-ux). Sus
+   {{< meta cifras.frontend.vitest_pruebas >}} pruebas de Vitest, en
+   {{< meta cifras.frontend.vitest_archivos >}} archivos, corren en la integración continua
+   (@tbl-pruebas-tb2, @lst-salida-web-pruebas).
 
-3. **Servir la interfaz y la API desde el mismo origen simplificó la seguridad.** No hizo falta abrir
-   CORS: la lista de orígenes está vacía y un pedido desde otro sitio se rechaza. Eso, junto con no
-   cargar nada de terceros, permitió una política de contenido estricta y un control de origen del
-   WebSocket sin configuración. La interfaz
-   esconde lo que un rol no puede usar, pero quien decide es la API, y eso se probó con `curl`
-   contra el despliegue público y contra el Compose local: sin token, con tokens alterados y con el
-   rol equivocado (@sec-politicas-probadas).
+2. **Las políticas de seguridad están configuradas y probadas, y quien decide es la API.** La interfaz y
+   la API se sirven desde el mismo origen, por un Caddy, así que no hizo falta abrir CORS: la lista de
+   orígenes está vacía (@sec-mismo-origen). Eso, junto con no cargar nada de terceros, permitió una
+   política de contenido estricta y un control de origen del WebSocket sin configuración. La
+   @tbl-politicas reúne el JWT con roles, CORS, el origen del WebSocket, las cabeceras HTTP y la
+   superficie de red, cada una con dónde está y cómo se comprobó. Con `curl`, contra el despliegue público
+   y contra el Compose local: sin token, 401; con un token vencido, con `alg=none` o con el rol alterado,
+   401; un invitado que pide las métricas del clúster, 403; un *preflight* desde otro sitio, 403
+   (@lst-salida-cabeceras, @lst-salida-politicas, @lst-salida-tokens). La interfaz esconde lo que un rol no
+   puede usar, pero el 403 lo da la API aunque se escriba la ruta a mano (@fig-ui-usuario).
 
-4. **El límite de 100 ms se cumple también por el camino del navegador.** Con
-   {{< meta cifras.frontend.clientes_max >}} clientes a la vez, el percentil 99 fue de
-   {{< meta cifras.frontend.p99_caddy_max >}} ms pasando por el servidor web, sin errores
-   (@tbl-latencia-tb2). Desde una laptop en Lima contra el despliegue público, un pedido tarda unos
-   {{< meta cifras.latencia_tb2.remota_p50_salud >}} ms, casi todos de red: la API cumple donde corre, y
-   lo que ve un usuario lejano depende también de su conexión.
+3. **Los resultados se ven en tiempo real, con parámetros que se ingresan en la interfaz.** Cada
+   predicción que cambia el último estado de una estación sale por WebSocket como evento
+   `estacion.regimen`, del mismo escritor que la guarda y después de responder, y el panel, el mapa y la
+   estación se redibujan sin volver a pedir nada (@sec-tiempo-real, @fig-ui-en-vivo). Medido entre dos
+   sesiones, del pedido de un administrador a la llegada del evento a un invitado pasan
+   {{< meta cifras.frontend.ws_evento_p50 >}} ms de mediana y {{< meta cifras.frontend.ws_evento_p99 >}} ms
+   en el percentil 99, y las {{< meta cifras.frontend.ws_lecturas >}} lecturas medidas tuvieron su evento
+   (@sec-latencia-tb2). Las rondas de un entrenamiento llegan por `entrenamiento.ronda` y, en una medición
+   larga, se ven aparecer en cuanto el coordinador las cierra (@fig-ui-medicion-larga). La simulación toma
+   de la interfaz la estación, el día y el ritmo, y el entrenamiento, los nodos, las réplicas y la semilla,
+   que llegan tal cual a `POST /api/entrenamientos` y de ahí a los nodos (@sec-camino).
 
-5. **La API aplica la regla de la alerta sin diferencias con un cálculo independiente.** Los datos de prueba son lecturas reales con el
-   resultado esperado calculado aparte, sin consultar a la API; de
-   {{< meta cifras.series.verificadas >}} lecturas enviadas, hubo {{< meta cifras.series.diferencias >}}
-   diferencias en la media, la alerta, la banda INCA o el régimen (@lst-salida-series).
+4. **La evaluación con datos reales no encontró diferencias, el recorrido de punta a punta funciona y la
+   API responde en menos de 100 ms donde corre, también pasando por el servidor web de la interfaz.** Los datos de prueba son
+   {{< meta cifras.series.lecturas >}} lecturas reales de OEFA con lo esperado calculado aparte, sin la API
+   (@tbl-series); enviadas a la API real, la regla de la alerta dio {{< meta cifras.series.diferencias >}}
+   diferencias en la media, la alerta, la banda INCA o el régimen (@lst-salida-series). Las
+   {{< meta cifras.pruebas_tb2.go_repo >}} pruebas de Go corren con el detector de carreras
+   (@lst-salida-go-test), y el recorrido de la @tbl-punta-a-punta, del navegador a los nodos y a las bases,
+   tiene una captura por paso. Lo que esos flujos dejan en MongoDB y en Redis se consultó en las dos bases
+   (@sec-registros-tb2): hasta la predicción posterior al entrenamiento, que ya lleva el modelo que
+   entrenaron los nodos (@lst-salida-bases-predicciones). Con {{< meta cifras.frontend.clientes_max >}} clientes a la vez, el percentil 99 de
+   una predicción por Caddy, medido en la misma máquina, fue de {{< meta cifras.frontend.p99_caddy_max >}}
+   ms, con {{< meta cifras.frontend.errores >}} errores (@tbl-latencia-tb2). Desde una laptop en Lima contra
+   el despliegue público, un pedido tarda unos {{< meta cifras.latencia_tb2.remota_p50_salud >}} ms, casi
+   todos de red: ese tiempo no lo cubre el límite de 100 ms, que se cumple en la máquina de la API. Las
+   tomas de tiempo del entrenamiento y de las cargas, con su procedencia, están en la @sec-metricas-tb2: con
+   los nodos en contenedores de la misma laptop no hay aceleración por nodos, el tiempo crece con el tamaño del
+   gold y lo que no es ronda cuesta de {{< meta cifras.metricas.ent_fuera_min >}} a
+   {{< meta cifras.metricas.ent_fuera_max >}} ms (@tbl-entrenamiento-compose).
 
-6. **La pregunta de impacto tiene una respuesta, con sus límites a la vista.** El aire superó el ECA
-   en el {{< meta cifras.impacto.pct_sobre_eca >}} de las horas-estación medidas, concentrado en
-   {{< meta cifras.impacto.estaciones_con_horas >}} estaciones, y en dos campañas de
-   {{< meta cifras.impacto.top2_distrito >}} casi todo el tiempo. El régimen alto del K-Means anuncia los
-   episodios con horas de margen, pero de forma intermitente y, como alerta, con una precisión de
-   {{< meta cifras.impacto.precision_regimen >}}: por eso la alerta compara la media de 24 horas con el ECA (@sec-impacto). El posible
-   beneficio está en los {{< meta cifras.impacto.distritos >}} distritos con una estación horaria, donde
-   facilitaría consultar las mediciones y los avisos; su población no se suma, porque vivir en el
-   distrito no es respirar el aire que mide la estación.
+5. **La pregunta de impacto tiene una respuesta, con sus límites a la vista.** El aire superó el ECA en
+   el {{< meta cifras.impacto.pct_sobre_eca >}} de las horas-estación con media de 24 horas calculable,
+   concentrado en {{< meta cifras.impacto.estaciones_con_horas >}} de las
+   {{< meta cifras.impacto.estaciones_pm >}} estaciones con PM por hora; en dos campañas de
+   {{< meta cifras.impacto.top2_dias >}} días en {{< meta cifras.impacto.top2_distrito >}}, junto a
+   ladrilleras y a una refinería de zinc, la media estuvo sobre el ECA el
+   {{< meta cifras.impacto.top2_pct >}} y el {{< meta cifras.impacto.top3_pct >}} de las horas
+   (@tbl-impacto-estaciones). El régimen alto del K-Means apareció antes del cruce en los
+   {{< meta cifras.impacto.episodios >}} episodios, con una mediana de
+   {{< meta cifras.impacto.mediana_regimen >}} horas, pero de forma intermitente y, como alerta, con una
+   precisión de {{< meta cifras.impacto.precision_regimen >}} (@tbl-impacto-anticipacion, @tbl-alerta): por
+   eso la alerta compara la media de 24 horas con el ECA. El posible beneficio está en los
+   {{< meta cifras.impacto.distritos >}} distritos con una estación horaria, donde facilitaría consultar
+   las mediciones y los avisos; su población no se suma, porque vivir en el distrito no es respirar el aire
+   que mide la estación (@fig-ui-limites). La página de impacto de la interfaz muestra estas cifras, que
+   salen del mismo archivo (@fig-ui-impacto).
 
-7. **Explicar con el vocabulario del curso es parte de la solución.** Las observaciones de la PC4
-   no eran sobre el sistema, sino sobre lo que el informe mostraba: el código de los sockets estaba en
-   el repositorio pero no en el documento, y una analogía decía algo falso al pie de la letra. El
-   informe final muestra las llamadas que enseñan los laboratorios (`net.Listen`, `Accept`,
-   `net.Dial`, `bufio`, `encoding/json`), el camino de una petición hasta los nodos y el despliegue
-   completo, como texto (@sec-correcciones).
+6. **El informe reúne los tres entregables con las correcciones, y el sistema completo se despliega con
+   Docker Compose.** Este documento contiene la PC3, la PC4 y el TB2, con un mapa de dónde está cada
+   criterio (@tbl-mapa-tb2). Las cinco observaciones del docente a la PC4 se atendieron
+   (@tbl-correcciones): el código de los sockets y de la API va como texto, con las llamadas que enseñan
+   los laboratorios (`net.Listen`, `Accept`, `net.Dial`, `bufio`, `encoding/json`), junto con el camino de
+   una petición hasta los nodos, el despliegue completo y el Kanban con enlaces directos, y la analogía
+   falsa se reemplazó por la descripción literal. El Compose levanta los seis servicios, interfaz incluida,
+   con dos imágenes propias (@lst-compose, @fig-despliegue, @lst-salida-compose-tb2), y el mismo Compose
+   corre en el despliegue público, contra el que se probaron las políticas de seguridad.
 
-8. **Lo que no se hizo está dicho.** El diferencial de la pregunta (combustión o polvo) se quedó en la
-   lectura de la PC3; el contraste con SENAMHI no se hizo; el K-Means distribuido completo no se midió
-   sobre los PC del laboratorio, solo su barrera; y las ventanas de 24 horas siguen viviendo solo en
-   memoria, así que un reinicio de la API vuelve a necesitar
-   {{< meta cifras.pc4.minimo_lecturas >}} lecturas por estación para avisar.
+**Lo que no se hizo.** El diferencial de la pregunta (combustión o polvo) se quedó en la lectura de la PC3;
+el contraste con SENAMHI no se hizo; el K-Means distribuido completo no se midió sobre los PC del
+laboratorio, solo su barrera; y las ventanas de 24 horas siguen viviendo solo en memoria, así que un
+reinicio de la API vuelve a necesitar {{< meta cifras.pc4.minimo_lecturas >}} lecturas por estación para
+avisar.

@@ -6,8 +6,8 @@ A a E son las mismas de los informes de la PC3 y la PC4, que sus secciones citan
 ## Anexo A. Repositorio, despliegue y video {.unnumbered}
 
 - **Repositorio (público):** <https://github.com/R0SEWT/aire-distribuido>. La versión que se entrega
-  es la rama `main` en el tag `tb2`, a la que se llega por `release/tb2`. Los entregables anteriores
-  son los tags `pc3.1` y `pc4`.
+  es la rama `main` en el tag `tb2.2`, el último del TB2, a la que se llega por su rama `release/*`. Los
+  entregables anteriores son los tags `pc3.1` y `pc4`.
 - **Sistema desplegado:** <https://aire.rosewt.dev> (la interfaz) y <https://aire.rosewt.dev/docs>
   (Swagger UI). Se entra con «No pienso crearme una cuenta aquí», como invitado.
 - **Video de la presentación:** la carpeta de Google Drive donde se publica el video del TB2, de 6
@@ -109,7 +109,7 @@ cifras de este informe: ninguna cifra sale de la redacción.
 |:---|:---|:---|
 | Código en Go (cargador, K-Means, clúster, API, almacén, comandos), sus pruebas, el Compose y los scripts | Claude Code (Anthropic) | `go test -race`, `go vet` y `gofmt` en la integración continua; las pruebas de integración contra MongoDB y Redis reales; la colección de Postman contra la API levantada; revisión de cada solicitud de cambios |
 | La interfaz (`web/`), sus pruebas, el Caddyfile y el despliegue público | Claude Code (Anthropic) | Vitest, el *lint* y la compilación en la integración continua; el recorrido de punta a punta con Playwright sobre el Compose; revisión de cada solicitud de cambios |
-| Las capturas del TB2 y las mediciones de latencia y del WebSocket | Claude Code (Anthropic), manejando un navegador con Playwright | Son corridas reales contra el Compose local: las cifras salen de los archivos que dejaron, no de la redacción |
+| Las capturas del TB2, las mediciones de rendimiento (la latencia, el WebSocket, el entrenamiento por nodos y réplicas y el cargador por bloque) y la consulta a MongoDB y Redis después de los flujos del TB2 | Claude Code (Anthropic), manejando un navegador con Playwright | Son corridas reales contra el Compose local y el CSV de OEFA: las cifras salen de los archivos que dejaron, con su máquina, fecha y comando, no de la redacción |
 | Especificaciones de diseño, contrato de la API y script de impacto | Claude Code (Anthropic) | Revisión del equipo; el contrato se comprueba contra las rutas del código en cada render; el script tiene sus pruebas y sus cifras se verifican contra la API real |
 | Redacción y maquetación de los informes, tablas y diagramas, y la revisión del informe final | Claude Code (Anthropic) | Revisión del equipo; las tablas y las cifras se generan desde los reportes, el contrato y el código (`tablas.py`), no desde la redacción |
 | Experimentos de laboratorio en GPU (código en Python) | Claude Code (Anthropic) | Los resultados se comparan con el modelo de Go; se presentan como experimentos fuera del sistema |

@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["pandas>=2"]
+# dependencies = ["pandas>=2", "matplotlib>=3.8"]
 # ///
 """Convierte los JSON de generado/ en tablas Markdown y cifras para el informe.
 
@@ -36,6 +36,7 @@ Python aquí es herramienta de reporte, no parte del sistema: el sistema es ínt
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 from datetime import datetime, timedelta
@@ -3207,6 +3208,23 @@ class Informe:
          [("orden", r"-X OPTIONS", 4), ("orden", r"api/metricas +# sin token", 4), ("orden", r"auth/invitado", 2),
           ("orden", r"TOKEN_INVITADO", 3)],
          "Las políticas de la API probadas contra el despliegue público: un origen ajeno, sin token, el invitado y su rol"),
+        # MongoDB y Redis después de un recorrido hecho desde la interfaz (observación del docente al TB2, issue #132).
+        ("salida_bases_mongo", "lst-salida-bases-mongo", "bases.txt", [("orden", r"countDocuments", 6), ("orden", r"aggregate\(", 16)],
+         "MongoDB después del recorrido desde la interfaz: documentos por colección, y predicciones y alertas por estación"),
+        ("salida_bases_predicciones", "lst-salida-bases-predicciones", "bases.txt",
+         [("orden", r'estacion:"CA-ESP-01"', 20), ("orden", r"predicciones\.find\(\)\.sort", 20)],
+         "Dos predicciones guardadas: la última de CA-ESP-01, del día simulado, y la más reciente, posterior al entrenamiento"),
+        ("salida_bases_entrenamiento", "lst-salida-bases-entrenamiento", "bases.txt", [("orden", r"db\.entrenamientos\.find", 61)],
+         "El entrenamiento lanzado desde la interfaz: sus nodos y rangos, sus dos primeras rondas y su resultado"),
+        ("salida_bases_modelos", "lst-salida-bases-modelos", "bases.txt", [("orden", r"db\.modelos\.find", 49)],
+         "Los modelos guardados (sin los arreglos de centroides y de estandarización) y cuál está activo"),
+        ("salida_bases_eventos", "lst-salida-bases-eventos", "bases.txt", [("orden", r"db\.eventos_cluster\.find", 29)],
+         "Los eventos del clúster más recientes: las bajas de los nodos al terminar el entrenamiento y sus altas al volver"),
+        ("salida_bases_redis", "lst-salida-bases-redis", "bases.txt",
+         [("orden", r"DBSIZE", 2), ("orden", r"--pattern 'modelo", 2), ("orden", r"--pattern 'entrenamiento", 2),
+          ("orden", r"--pattern 'estacion", 2), ("orden", r"GET estacion:CA-ESP-01", 2), ("orden", r"GET entrenamiento:", 2),
+          ("orden", r"GET modelo:activo", 2)],
+         "Redis después del recorrido: las claves, el estado de CA-ESP-01, el punto de control y el modelo activo"),
     ]
 
     # Las salidas reales que deja la sesión del frontend en capturas/tb2/ (su índice: capturas/tb2/README.md).
@@ -3278,6 +3296,298 @@ class Informe:
         else:
             self.faltantes.append("docs/informe/capturas/tb2/pruebas/web-pruebas.txt")
         self.cifras["frontend"] = v
+
+    def bases_tb2(self) -> None:
+        """salidas-tb2/bases.txt: MongoDB y Redis después de un recorrido desde la interfaz. Las cifras que cita el
+        texto (de dónde sale la captura, los conteos y los identificadores) se leen del mismo archivo."""
+        import re
+        o = "docs/informe/salidas-tb2/bases.txt"
+        ruta = AQUI / "salidas-tb2" / "bases.txt"
+        if not ruta.exists():
+            self.faltantes.append(o)
+            return
+        t = ruta.read_text(encoding="utf-8")
+        patrones = {
+            "cabecera": r"# Fecha: (\d{4})-(\d\d)-(\d\d) [^·]*· máquina: (\S+) · commit: (\w+)",
+            "entrenamiento": r"_id: '(e-[\d-]+)',\s*\n\s*inicio:",
+            "nodos": r"parametros: \{\s*nodos: (\d+),",
+            "iteraciones": r"rondas: \[.*?\n  iteraciones: (\d+),",
+            "posterior": r"predicciones\.find\(\)\.sort.*?modelo_id: '([^']+)'",
+            "estaciones_redis": r"--pattern 'estacion:\*' \| wc -l\n(\d+)",
+            "iter_punto": r'GET entrenamiento:\S+\n\{"iter":(\d+)',
+            "activo": r'GET modelo:activo.*\n\{"_id":"([^"]+)"',
+            "esp": r'estacion:"CA-ESP-01".*?\n  pm10: ([\d.]+),.*?media_24h: \{\s*pm2_5: [\d.]+,\s*pm10: ([\d.]+),',
+        }
+        m = {k: re.search(r, t, re.S) for k, r in patrones.items()}
+        for k, x in m.items():
+            if x is None:
+                self.problema(o, f"no se encontró «{k}»: ¿cambió la salida?")
+        if any(x is None for x in m.values()):
+            return
+        conteos = dict(re.findall(r"^(estaciones|predicciones|modelos|entrenamientos|eventos_cluster) +(\d+)$", t, re.M))
+        bloque = t.split("aggregate(", 1)[1].split("\n$ ", 1)[0]
+        por_estacion = re.findall(r"^(CA-\S+) +(\d+) +(\d+)$", bloque, re.M)
+        a, mes, dia, maquina, commit = m["cabecera"].groups()
+        self.cifras["bases"] = {
+            "fecha": f"{dia}/{mes}/{a}", "maquina": maquina, "commit": commit,
+            "predicciones": entero(int(conteos["predicciones"])), "estaciones_predicciones": entero(len(por_estacion)),
+            "entrenamiento": m["entrenamiento"].group(1), "nodos": m["nodos"].group(1),
+            "iteraciones": m["iteraciones"].group(1), "modelo_posterior": m["posterior"].group(1),
+            "modelo_activo": m["activo"].group(1), "estaciones_redis": m["estaciones_redis"].group(1),
+            "iter_punto": m["iter_punto"].group(1),
+            "esp_pm10": decimal(float(m["esp"].group(1)), 1), "esp_media_pm10": decimal(float(m["esp"].group(2)), 1),
+        }
+
+    # Las mediciones de rendimiento (observación del docente al TB2, issue #132). El consolidado lo escribe
+    # scripts/metricas_tb2.py; aquí se dice qué es cada una (nombre corto) y dónde la detalla el informe.
+    MEDICIONES_TB2 = {
+        "cargador_linux_workers": ("Cargador por workers, Linux (PC3)", "@tbl-bench-cargador"),
+        "cargador_linux_bloques_y_workers": ("Cargador por bloque y por workers, Linux", "@tbl-cargador-bloques, @tbl-cargador-workers"),
+        "cargador_windows_bloques_y_workers": ("Cargador por bloque y por workers, Windows", "@tbl-cargador-bloques, @tbl-cargador-workers"),
+        "kmeans_paralelo": ("K-Means paralelo por workers y chunk (PC3)", "@tbl-bench-kmeans"),
+        "kmeans_distribuido_local": ("K-Means distribuido con nodos locales (PC4)", "@tbl-distribuido"),
+        "entrenamiento_compose": ("Entrenamiento por la API del Compose, por nodos y réplicas", "@tbl-entrenamiento-compose"),
+        "barrera_laboratorio": ("Barrera del protocolo con 3 y 4 PC del laboratorio", "@tbl-smoke"),
+        "kmeans_gpu_laboratorio": ("K-Means en las GPU del laboratorio (fuera del sistema)", "@tbl-gpu"),
+        "api_latencia_pc4": ("Latencia de la predicción, PC4", "@tbl-api-latencia"),
+        "api_latencia_tb2_directa": ("Latencia de la predicción, TB2, directo a la API", "@tbl-latencia-tb2"),
+        "api_latencia_tb2_caddy": ("Latencia de la predicción, TB2, por Caddy", "@tbl-latencia-tb2"),
+        "websocket_entre_sesiones": ("Del pedido al evento del WebSocket, entre dos sesiones", "@sec-latencia-tb2"),
+    }
+
+    @staticmethod
+    def comando_corto(c: str | None) -> str:
+        """El comando de una medición, sin las rutas absolutas de la máquina (carpetas temporales y del repo)."""
+        import re
+        if not c:
+            return "—"
+        c = re.sub(r"/tmp/\S*?/scratchpad/", "", c)
+        c = re.sub(r"/home/\S*?/aire-distribuido/", "", c)
+        c = c.replace("/usr/bin/python3", "python3")
+        if len(c) > 110:
+            c = c[:c.rfind(" ", 0, 107)] + " …"
+        return "`" + c.replace("`", "'") + "`"
+
+    def metricas_tb2(self) -> None:
+        """reports/metricas_tb2.json (scripts/metricas_tb2.py): la procedencia de cada medición de rendimiento, el
+        entrenamiento por la API del Compose por nodos y réplicas, y el cargador por bloque y por workers."""
+        o = "reports/metricas_tb2.json"
+        d = self.leer_reports("metricas_tb2.json")
+        titulos = {
+            "tbl-metricas": "Las mediciones de rendimiento del sistema, con su procedencia y dónde las detalla este informe",
+            "tbl-entrenamiento-compose": "El entrenamiento distribuido por la API real del Compose, por nodos y réplicas del gold",
+            "tbl-cargador-bloques": "La carga completa del CSV de OEFA por tamaño de bloque, con 1 y 4 workers",
+            "tbl-cargador-workers": "La carga completa del CSV de OEFA por número de workers, con bloques de 64 MiB",
+        }
+        archivos = {"tbl-metricas": "metricas.md", "tbl-entrenamiento-compose": "entrenamiento_compose.md",
+                    "tbl-cargador-bloques": "cargador_bloques.md", "tbl-cargador-workers": "cargador_workers.md"}
+        if d is None:
+            for ident, titulo in titulos.items():
+                self.tabla(archivos[ident], o, None, ident, titulo)
+            return
+        m = {x["id"]: x for x in d["mediciones"]}
+        for ident in m:
+            self.comprobar(o, ident in self.MEDICIONES_TB2, f"la medición «{ident}» no tiene nombre ni lugar en el informe")
+        for ident in self.MEDICIONES_TB2:
+            self.comprobar(o, ident in m, f"falta la medición «{ident}»")
+        if any(i not in m for i in self.MEDICIONES_TB2):
+            return
+
+        def dia(iso):
+            return f"{iso[8:10]}/{iso[5:7]}/{iso[:4]}" if iso else "—"
+
+        def maquina(p):
+            x = p.get("maquina")
+            return x.split(" (")[0] if x else "no registrada"
+
+        # 1. La procedencia de todas.
+        filas = []
+        for ident, (nombre_m, donde) in self.MEDICIONES_TB2.items():
+            p = m[ident]["procedencia"]
+            filas.append((nombre_m, maquina(p), dia(p.get("fecha")), f"`{p['commit'][:7]}`" if p.get("commit") else "—",
+                          self.comando_corto(p.get("comando")), entero(p["repeticiones"]) if p.get("repeticiones") else "—",
+                          donde))
+        t = pd.DataFrame(filas, columns=["Medición", "Máquina", "Fecha", "Commit", "Comando", "Repeticiones", "Detalle"])
+        self.tabla(archivos["tbl-metricas"], o, {}, "tbl-metricas", titulos["tbl-metricas"], markdown(t, "lllllrl"),
+                   anchos=[20, 11, 10, 8, 33, 8, 10],
+                   fuente="Fuente: `reports/metricas_tb2.json`, escrito por `scripts/metricas_tb2.py`, que junta los informes de "
+                          "medición del repositorio sin medir nada: de cada uno guarda su archivo de origen y su SHA-256.",
+                   nota=f"{d['metadatos']['maquinas']} «—» o «no registrada»: la fuente no lo guardó. En el comando se quitaron las "
+                        "rutas absolutas de la máquina; el comando completo está en el consolidado.")
+
+        # 2. El entrenamiento por la API del Compose.
+        e = m["entrenamiento_compose"]
+        p, res = e["procedencia"], e["cifras"]["resumen"]
+        filas = []
+        for r in sorted(res, key=lambda r: (r["replicas"], r["nodos"])):
+            filas.append((entero(r["replicas"]), entero(r["filas"]), entero(r["nodos"]),
+                          f"{tiempo(r['ms_total_mediana'])} ({tiempo(r['ms_total_min'])} a {tiempo(r['ms_total_max'])})",
+                          tiempo(r["ms_rondas_mediana"]), tiempo(r["ms_fuera_de_rondas_mediana"]), tiempo(r["ms_ronda_p50_mediana"]),
+                          decimal(r["speedup_total"], 2)))
+        t = pd.DataFrame(filas, columns=["Réplicas", "Filas", "Nodos", "Total (ms): mediana (mín. a máx.)", "En rondas (ms)",
+                                         "Fuera de rondas (ms)", "Una ronda, p50 (ms)", "Mediana de 1 nodo ÷ mediana"])
+        iters = sorted({i for r in res for i in r["iteraciones"]})
+        workers = sorted({n["workers"] for n in p.get("pool", [])})
+        carga = (p.get("carga") or {}).get("max_1min_durante")
+        self.tabla(archivos["tbl-entrenamiento-compose"], o, {}, "tbl-entrenamiento-compose", titulos["tbl-entrenamiento-compose"],
+                   markdown(t, "rrrrrrrr"), anchos=[9, 11, 7, 21, 12, 13, 12, 15],
+                   fuente=f"Fuente: `reports/entrenamiento_compose.json`, escrito por {self.comando_corto(p['comando'])} el "
+                          f"{dia(p['fecha'])} en {maquina(p)} ({entero(p['cpus_logicas'])} CPU lógicas), commit `{p['commit'][:7]}`; "
+                          "`ms_total` lo mide la API y se lee de MongoDB (`GET /api/entrenamientos/{id}`).",
+                   nota=f"Mediana de {entero(res[0]['repeticiones'])} repeticiones por configuración, todas terminadas, con "
+                        f"{lista(iters)} iteraciones; la mayor diferencia con el K-Means secuencial fue "
+                        f"{cientifica(max(r['dif_secuencial_max'] for r in res))}. «En rondas» suma la barrera de cada iteración "
+                        "(el cómputo de los nodos más la red); «fuera de rondas» es el resto: la carga del gold en los nodos, la "
+                        "fusión y el cierre. Cada columna es la mediana de esa medida, así que las dos partes no suman exactamente "
+                        "el total. Cada nodo usó "
+                        f"{lista(workers)} workers" + (f", y la carga de la máquina (promedio de 1 minuto) llegó a {decimal(carga, 1)}"
+                                                      if carga is not None else "") + f". {e['interpretacion']}")
+
+        # 3. El cargador: por bloque y por workers, en las dos máquinas.
+        lx, wn, l1 = m["cargador_linux_bloques_y_workers"], m["cargador_windows_bloques_y_workers"], m["cargador_linux_workers"]
+        bl = {b["bloque_mib"]: b for b in lx["cifras"]["por_bloque"]}
+        bw = {b["bloque_mib"]: b for b in wn["cifras"]["por_bloque"]}
+        filas = [(entero(k), entero(bl[k]["bloques"]), tiempo(bl[k]["mediana_s_1_worker"]), tiempo(bl[k]["mediana_s_4_workers"]),
+                  decimal(bl[k]["speedup_4_workers"], 2), tiempo(bw[k]["mediana_s_1_worker"]), tiempo(bw[k]["mediana_s_4_workers"]),
+                  decimal(bw[k]["speedup_4_workers"], 2)) for k in sorted(bl) if k in bw]
+        t = pd.DataFrame(filas, columns=["Bloque (MiB)", "Bloques", "Linux, 1 worker (s)", "Linux, 4 workers (s)", "Linux, speedup",
+                                         "Windows, 1 worker (s)", "Windows, 4 workers (s)", "Windows, speedup"])
+        pl, pw = lx["procedencia"], wn["procedencia"]
+        fuente_carg = (f"Fuente: `reports/benchmark_cargador_linux.json` ({dia(pl['fecha'])}, {maquina(pl)}, "
+                       f"{entero(pl['cpus_logicas'])} CPU lógicas, commit `{pl['commit'][:7]}`) y `reports/benchmark_cargador_windows.json` "
+                       f"({dia(pw['fecha'])}, {entero(pw['cpus_logicas'])} CPU lógicas, commit `{pw['commit'][:7]}`), vía "
+                       "`reports/metricas_tb2.json`.")
+        self.tabla(archivos["tbl-cargador-bloques"], o, {}, "tbl-cargador-bloques", titulos["tbl-cargador-bloques"],
+                   markdown(t, "rrrrrrrr"), anchos=[10, 9, 13, 13, 11, 13, 14, 11], fuente=fuente_carg,
+                   nota=f"Mediana de {entero(pl['repeticiones'])} cargas del archivo completo ({entero(lx['cifras']['filas_largas'])} filas "
+                        "largas) por configuración; el speedup es el cociente de las medianas de 1 y de 4 workers.")
+        por = {s: {w["workers"]: w for w in x["cifras"]["por_workers" if s == "l1" else "por_workers_con_64_mib"]}
+               for s, x in (("l1", l1), ("lx", lx), ("wn", wn))}
+        filas = [(entero(k), tiempo(por["l1"][k]["mediana_s"]), decimal(por["l1"][k]["speedup"], 2), tiempo(por["lx"][k]["mediana_s"]),
+                  decimal(por["lx"][k]["speedup"], 2), tiempo(por["wn"][k]["mediana_s"]), decimal(por["wn"][k]["speedup"], 2))
+                 for k in sorted(por["lx"]) if k in por["l1"] and k in por["wn"]]
+        p1 = l1["procedencia"]
+        t = pd.DataFrame(filas, columns=["Workers", f"Linux {dia(p1['fecha'])[:5]} (s)", "Speedup", f"Linux {dia(pl['fecha'])[:5]} (s)",
+                                         "Speedup", f"Windows {dia(pw['fecha'])[:5]} (s)", "Speedup"])
+        self.tabla(archivos["tbl-cargador-workers"], o, {}, "tbl-cargador-workers", titulos["tbl-cargador-workers"],
+                   markdown(t, "rrrrrrr"), anchos=[10, 16, 12, 16, 12, 18, 12],
+                   fuente=fuente_carg[:-1] + f"; la primera serie, `reports/benchmark_cargador.json` ({dia(p1['fecha'])}, {maquina(p1)}, "
+                                             f"commit `{p1['commit'][:7]}`), es la de la PC3.",
+                   nota="Mediana de cada configuración; el speedup es contra 1 worker de la misma serie. Las tres series son de días y "
+                        "condiciones distintas: se comparan dentro de cada serie, no entre ellas. La @tbl-cargador-bloques y esta son "
+                        "corridas distintas del mismo día (`scripts/benchmark-bloques.py` y `cmd/cargar -bench`): por eso la misma "
+                        f"configuración en Linux, 64 MiB con 1 worker, da {tiempo(bl[64]['mediana_s_1_worker'])} s en una y "
+                        f"{tiempo(por['lx'][1]['mediana_s'])} s en la otra.")
+
+        # 4. Las cifras que cita el texto.
+        r = {(x["nodos"], x["replicas"]): x for x in res}
+        reps = sorted({x["replicas"] for x in res})
+        self.cifras["metricas"] = {
+            "n": entero(len(m)), "ent_fecha": dia(p["fecha"]), "ent_maquina": maquina(p), "ent_commit": p["commit"][:7],
+            "ent_cpus": entero(p["cpus_logicas"]), "ent_workers": lista(workers), "ent_repes": entero(res[0]["repeticiones"]),
+            "ent_reps_min": entero(reps[0]), "ent_reps_max": entero(reps[-1]),
+            "ent_nodos_max": entero(max(x["nodos"] for x in res)),
+            "ent_total_min_reps": tiempo(r[(1, reps[0])]["ms_total_mediana"]),
+            "ent_total_max_reps": tiempo(r[(1, reps[-1])]["ms_total_mediana"]),
+            "ent_ronda_min_reps": tiempo(r[(1, reps[0])]["ms_ronda_p50_mediana"]),
+            "ent_ronda_max_reps": tiempo(r[(1, reps[-1])]["ms_ronda_p50_mediana"]),
+            "ent_fuera_min": tiempo(min(x["ms_fuera_de_rondas_mediana"] for x in res)),
+            "ent_fuera_max": tiempo(max(x["ms_fuera_de_rondas_mediana"] for x in res)),
+            "ent_cociente_min": decimal(min(x["speedup_total"] for x in res), 2),
+            "ent_cociente_max": decimal(max(x["speedup_total"] for x in res), 2),
+            "carg_lx_speedup_12": decimal(por["lx"][12]["speedup"], 2), "carg_l1_speedup_12": decimal(por["l1"][12]["speedup"], 2),
+            "carg_wn_speedup_12": decimal(por["wn"][12]["speedup"], 2), "carg_wn_cpus": entero(pw["cpus_logicas"]),
+            "carg_bloque_mejor_lx": entero(min(bl, key=lambda k: bl[k]["mediana_s_4_workers"])),
+            "carg_bloque_mejor_wn": entero(min(bw, key=lambda k: bw[k]["mediana_s_4_workers"])),
+        }
+
+        # 5. Las figuras: con matplotlib (uv run tablas.py) se dibujan; sin él, se comprueba que las versionadas sean de
+        # este mismo consolidado.
+        carpeta = AQUI / "generado" / "graficos"
+        sello = carpeta / "origen.json"
+        fuente_ent = self.reports / "entrenamiento_compose.json"
+        if not fuente_ent.exists():
+            self.faltantes.append("reports/entrenamiento_compose.json")
+            return
+        self.comprobar("reports/entrenamiento_compose.json",
+                       hashlib.sha256(fuente_ent.read_bytes()).hexdigest() == e["fuente"]["sha256"],
+                       "no es la versión que juntó metricas_tb2.json (volver a correr scripts/metricas_tb2.py)")
+        huella = hashlib.sha256((self.reports / "metricas_tb2.json").read_bytes() + fuente_ent.read_bytes()).hexdigest()
+        # La corrida mediana de cada configuración (con 5 repeticiones, una corrida real): su tiempo en rondas y fuera
+        # de ellas suman su total, cosa que no pasa con las medianas de cada parte por separado.
+        corridas = json.loads(fuente_ent.read_text(encoding="utf-8"))["corridas"]
+        mediana_corrida = {}
+        for clave in r:
+            cs = sorted((c for c in corridas if (c["nodos"], c["replicas"]) == clave and c["estado"] == "terminado"),
+                        key=lambda c: c["ms_total"])
+            mediana_corrida[clave] = cs[len(cs) // 2]
+            self.comprobar("reports/entrenamiento_compose.json", len(cs) % 2 == 1 and
+                           abs(cs[len(cs) // 2]["ms_total"] - r[clave]["ms_total_mediana"]) < 1e-6,
+                           f"la corrida mediana de {clave} no coincide con la mediana del resumen")
+        try:
+            import matplotlib
+            matplotlib.use("Agg")
+            import matplotlib.pyplot as plt
+        except ImportError:
+            previo = json.loads(sello.read_text(encoding="utf-8")) if sello.exists() else {}
+            for png in ("entrenamiento_compose.png", "cargador_speedup.png"):
+                self.comprobar(o, (carpeta / png).exists() and previo.get(png) == huella,
+                               f"generado/graficos/{png} no es de este consolidado: dibujarlo con «uv run tablas.py» (necesita matplotlib)")
+            return
+        carpeta.mkdir(parents=True, exist_ok=True)
+        tinta, tenue, rejilla = "#1f1f1e", "#6b6a64", "#e4e3de"
+        azul, naranja, aqua = "#2a78d6", "#eb6834", "#1baf7a"
+        plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 7.5, "axes.edgecolor": tenue, "axes.labelcolor": tinta,
+                             "xtick.color": tenue, "ytick.color": tenue, "axes.spines.top": False, "axes.spines.right": False})
+
+        fig, ejes = plt.subplots(1, len(reps), figsize=(6.3, 2.5), dpi=220)
+        for ax, rep in zip(ejes, reps):
+            nodos = sorted(n for (n, q) in r if q == rep)
+            dentro = [mediana_corrida[(n, rep)]["ms_rondas_suma"] for n in nodos]
+            fuera = [mediana_corrida[(n, rep)]["ms_total"] - mediana_corrida[(n, rep)]["ms_rondas_suma"] for n in nodos]
+            ax.bar(nodos, dentro, width=0.62, color=azul, label="en rondas (barrera: nodos + red)", edgecolor="white", linewidth=1)
+            ax.bar(nodos, fuera, width=0.62, bottom=dentro, color=naranja, label="fuera de rondas (carga, fusión y cierre)",
+                   edgecolor="white", linewidth=1)
+            for n, a, b in zip(nodos, dentro, fuera):
+                ax.text(n, a + b, tiempo(a + b), ha="center", va="bottom", color=tinta, fontsize=7)
+            ax.set_title(f"{entero(rep)} réplica" + ("s" if rep > 1 else "") + f" ({entero(r[(nodos[0], rep)]['filas'])} filas)",
+                         color=tinta, fontsize=8)
+            ax.set_xticks(nodos, [f"{n} nodo" + ("s" if n > 1 else "") for n in nodos])
+            ax.set_ylim(0, max(a + b for a, b in zip(dentro, fuera)) * 1.18)
+            ax.yaxis.grid(True, color=rejilla, linewidth=0.6)
+            ax.set_axisbelow(True)
+        ejes[0].set_ylabel("tiempo total de la corrida mediana (ms)")
+        mango, etiqueta = ejes[0].get_legend_handles_labels()
+        fig.legend(mango, etiqueta, loc="lower center", ncol=2, frameon=False, fontsize=7.5, bbox_to_anchor=(0.5, -0.02))
+        fig.tight_layout(rect=(0, 0.08, 1, 1))
+        fig.savefig(carpeta / "entrenamiento_compose.png")
+        plt.close(fig)
+
+        fig, ax = plt.subplots(figsize=(6.3, 2.8), dpi=220)
+        series = [("l1", f"Linux {dia(p1['fecha'])[:5]} ({entero(p1['cpus_logicas'])} CPU, {entero(l1['cifras']['bloque_mib'])} MiB)", azul, "o"),
+                  ("lx", f"Linux {dia(pl['fecha'])[:5]} ({entero(pl['cpus_logicas'])} CPU, 64 MiB)", naranja, "s"),
+                  ("wn", f"Windows {dia(pw['fecha'])[:5]} ({entero(pw['cpus_logicas'])} CPU, 64 MiB)", aqua, "^")]
+        ws = sorted(por["lx"])
+        ax.plot(ws, ws, color=tenue, linewidth=1, linestyle=(0, (3, 3)), label="ideal (speedup = workers)")
+        for s, etiqueta_s, color, marca in series:
+            ys = [por[s][w]["speedup"] for w in ws]
+            ax.plot(ws, ys, color=color, linewidth=2, marker=marca, markersize=5, label=etiqueta_s,
+                    markeredgecolor="white", markeredgewidth=0.8)
+            ax.annotate(decimal(ys[-1], 2), (ws[-1], ys[-1]), xytext=(6, 0), textcoords="offset points", va="center",
+                        color=tinta, fontsize=7)
+        ax.set_xticks(ws)
+        ax.set_xlabel("workers")
+        ax.set_ylabel("speedup contra 1 worker")
+        ax.set_ylim(0, max(ws) * 0.62)
+        ax.set_xlim(0.5, max(ws) + 1.6)
+        ax.yaxis.grid(True, color=rejilla, linewidth=0.6)
+        ax.set_axisbelow(True)
+        ax.legend(frameon=False, fontsize=7, loc="upper left")
+        fig.tight_layout()
+        fig.savefig(carpeta / "cargador_speedup.png")
+        plt.close(fig)
+        sello.write_text(json.dumps({"entrenamiento_compose.png": huella, "cargador_speedup.png": huella}, indent=2) + "\n",
+                         encoding="utf-8")
 
     FRAGMENTOS_TB2 = [
         # Sockets: quién escucha, quién llama, en qué puerto y cómo viajan los mensajes.
@@ -3459,6 +3769,8 @@ def main() -> int:
     inf.pruebas_tb2()
     inf.constantes_pc4(inf.CONSTANTES_TB2, "tb2")
     inf.salidas(inf.SALIDAS_TB2, "salidas-tb2")
+    inf.bases_tb2()
+    inf.metricas_tb2()
     inf.salidas(inf.SALIDAS_TB2_FRONTEND, "capturas/tb2")
     inf.latencia_frontend()
     inf.fragmentos(inf.FRAGMENTOS_TB2)

@@ -44,6 +44,70 @@ La @tbl-repo-pc4 dice qué código es nuevo.
 Lo que el Entregable 2 agrega al repositorio (la @tbl-repo tiene lo del Entregable 1)
 :::
 
+### Un entrenamiento de punta a punta: el pipeline y la secuencia {#sec-pipeline-entrenamiento}
+
+La @fig-pipeline-entrenamiento es el recorrido de un entrenamiento distribuido por los procesos del sistema,
+y la @fig-secuencia-entrenamiento, los mensajes de una corrida en el orden en que ocurren. Las dos se leen
+con las piezas de los laboratorios del curso; las secciones que siguen muestran el código de cada una.
+
+- **Dos clases de procesos y dos puertos.** Hay un solo proceso `cmd/api`, que atiende HTTP en el puerto
+  {{< meta cifras.pc4.puerto_http >}} y escucha a los nodos en el {{< meta cifras.pc4.puerto_nodos >}} con
+  `net.Listen("tcp", …)`, y $K$ procesos `cmd/nodo`, cada uno en su contenedor o en su PC, que llaman a ese
+  puerto con `net.Dial` (un `net.Dialer` con plazo). Es el rol servidor y el rol cliente de los laboratorios
+  (@tbl-sockets).
+- **Antes del pedido.** El pool del coordinador acepta cada conexión con `Accept`, en un bucle, y le da su
+  propia goroutine, que espera el `HOLA` del nodo durante {{< meta cifras.pc4.plazo_hola_s >}} segundos; a
+  los nodos libres les toma el pulso con `PING` cada {{< meta cifras.pc4.latido_s >}} segundos
+  (@lst-aceptar).
+- **El pedido.** Desde la pantalla Entrenamiento, el administrador manda `POST /api/entrenamientos` con los
+  nodos, las réplicas y la semilla. El handler valida el pedido, toma el semáforo (un canal con búfer de 1:
+  un entrenamiento a la vez), se lleva $K$ nodos libres del pool, registra el entrenamiento en MongoDB,
+  lanza la goroutine `correr` con `go` y responde 202 sin esperarla (@sec-camino).
+- **La carga.** `correr` manda `CARGAR` a los $K$ nodos a la vez, con el rango de filas de cada uno y la
+  huella del gold. Cada nodo lee ese rango de su copia del gold, comprueba la huella y responde `LISTO`, con
+  {{< meta cifras.pc4.plazo_carga_s >}} segundos de plazo (@sec-reparto).
+- **Cada ronda.** Una goroutine por nodo escribe `ITERAR`, con los centroides, en el socket de su nodo y se
+  bloquea leyendo el `PARCIAL`, con {{< meta cifras.pc4.plazo_ronda_s >}} segundos de plazo; un
+  `sync.WaitGroup` del coordinador espera a las $K$ goroutines, y esa espera es la barrera (@lst-ronda,
+  @lst-enlace-ronda). Dentro de cada nodo, el rango se reparte en chunks por un canal a sus goroutines
+  trabajadoras, y otro `sync.WaitGroup` espera todos los chunks antes de sumarlos en orden de chunk: es el
+  worker pool de la PC3 (@lst-nodo-iterar). Con los $K$ parciales, el coordinador los fusiona en orden de
+  nodo, no de llegada, y cierra la iteración. La ronda va a MongoDB, al punto de control de Redis y al
+  WebSocket, cada destino por su propio canal.
+- **El final.** Con los centroides finales se hace una pasada más; después, `FIN` a cada nodo, que cierra
+  la conexión y vuelve a llamar al coordinador. Si la corrida es de una réplica y su resultado coincide con
+  el del K-Means secuencial con tolerancia {{< meta cifras.pc4.tolerancia >}}, `ActivarModelo` cambia el
+  modelo activo (@lst-activar), que se guarda en MongoDB y en Redis, y sale el evento `entrenamiento.fin`.
+  Si un nodo no responde a tiempo, la corrida termina con `ERROR` a los nodos y no publica modelo
+  (@sec-fallas).
+
+Entre procesos solo viajan mensajes JSON, uno por línea (`encoding/json` y `bufio`); dentro de cada proceso,
+la coordinación es con goroutines, canales y `sync.WaitGroup`. La corrida que muestra la
+@sec-registros-tb2, con dos nodos, siguió este recorrido.
+
+<!-- Los dos diagramas son de generar-entrenamiento.py (docs/diagramas/), pensados para una hoja horizontal: cada
+uno va en su propia página (filtros/informe.lua, punto 8, y apaisado.py). -->
+
+::: apaisado
+![El pipeline de un entrenamiento distribuido: la pantalla Entrenamiento, el proceso de la API (handler, coordinador, pool de nodos, hub del WebSocket y modelo activo), los $K$ nodos con su worker pool, y lo que va a MongoDB y a Redis](../diagramas/pipeline-entrenamiento.png){#fig-pipeline-entrenamiento width=15.5cm}
+:::
+
+:::: {si-falta="../diagramas/pipeline-entrenamiento.png"}
+::: {.callout-warning title="PENDIENTE"}
+Falta `docs/diagramas/pipeline-entrenamiento.png` (se genera con `generar-entrenamiento.py` y se exporta con draw.io).
+:::
+::::
+
+::: apaisado
+![Una corrida en el tiempo: los mensajes entre la interfaz, la API coordinadora, los nodos y las bases, con la ronda que se repite hasta converger](../diagramas/secuencia-entrenamiento.png){#fig-secuencia-entrenamiento width=15.5cm}
+:::
+
+:::: {si-falta="../diagramas/secuencia-entrenamiento.png"}
+::: {.callout-warning title="PENDIENTE"}
+Falta `docs/diagramas/secuencia-entrenamiento.png` (se genera con `generar-entrenamiento.py` y se exporta con draw.io).
+:::
+::::
+
 ### Topología en estrella y por qué {#sec-topologia}
 
 El clúster es una estrella: un **coordinador** y $K$ **nodos de cómputo**, cada uno conectado solo

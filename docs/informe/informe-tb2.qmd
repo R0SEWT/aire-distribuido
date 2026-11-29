@@ -55,7 +55,7 @@ lang: es
 
 {{< include secciones/tb2/_13-api.qmd >}}
 
-{{< include secciones/pc4/_14-bases-de-datos.qmd >}}
+{{< include secciones/tb2/_14-bases-de-datos.qmd >}}
 
 {{< include secciones/tb2/_15-evidencias.qmd >}}
 

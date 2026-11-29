@@ -30,7 +30,7 @@ revisa su parte antes de exponer.
 | 12 | Parte B: el worker pool del K-Means (animación) | Rody | 0:50 |
 | 13 | Bit a bit para todo W, y el speedup | Rody | 0:25 |
 | 14 | El modelo: tres regímenes de aire; solo el alto supera el ECA | Rody | 0:25 |
-| 15 | Separador: la distribución | Julio | 0:05 |
+| 15 | El pipeline de un entrenamiento, de la UI a los nodos (`docs/diagramas/pipeline-entrenamiento.png`) | Julio | 0:40 |
 | 16 | Los sockets: `net.Listen`, `Accept`, `DialContext`, la estrella | Julio | 0:50 |
 | 17 | Una ronda: una goroutine por nodo, `WaitGroup`, fusión en orden de nodo | Julio | 0:50 |
 | 18 | Separador: el servicio | Julio | 0:05 |
@@ -48,12 +48,12 @@ revisa su parte antes de exponer.
 | 30 | Lo que este sistema no puede decir | Rody | 0:35 |
 | 31 | Cierre y preguntas | Rody | 0:30 |
 
-Exposición: **14:55** (Rody 5:25, Dayana 4:40, Julio 4:50) más **3:50** de demo, que va en el
+Exposición: **15:30** (Rody 5:25, Dayana 4:40, Julio 5:25) más **3:50** de demo, que va en el
 medio, después de la SPA, para que no se corte si el tiempo aprieta. Después vienen
 las láminas de respaldo, que solo se abren si el docente pregunta (tecla `M` para el menú):
 Docker Compose (con el Dockerfile), plazos del clúster y caída de un nodo, patrones de Go, reglas de limpieza, k = 3,
 speedup con Karp-Flatt, cuándo conviene repartir, rutas de la API, las pantallas de admin
-(Clúster y Entrenamiento) y la de impacto.
+(Clúster y Entrenamiento), una corrida en secuencia y la de impacto.
 
 **Por qué este reparto.** Julio cuenta todo lo que el docente observó en la PC4 (sockets, puertos,
 el código de la API): tiene que poder abrir el código y señalar la línea. Además midió el cargador
@@ -64,17 +64,17 @@ la demo, porque tiene la sesión de admin.
 
 ### Si dan menos tiempo
 
-Versión de unos 12 minutos más 3:15 de demo, en este orden:
+Versión de unos 12 minutos y medio más 3:15 de demo, en este orden:
 
-1. Saltar los seis separadores (−0:30).
+1. Saltar los cinco separadores (−0:25).
 2. Saltar el embudo (lámina 6) y decir solo «de 2,9 millones de filas a 65 873 horas» (−0:30).
 3. Saltar «bit a bit para todo W» (13) y decirlo en la del worker pool (−0:25).
 4. Saltar la latencia (20) y decir la cifra en la de la API: «p99 de 3,1 ms con 64 clientes» (−0:30).
 5. Evaluación en 0:20, anticipación en 0:20 y límites en 0:20 (−1:00).
 6. En la demo, saltar Impacto y Swagger (−0:35).
 
-Lo que **no** se salta nunca: el camino de un pedido (9), el modelo (14), los sockets (16), la
-ronda (17), el código de la API (19) y la demo (24). Son lo que faltó en la PC4 y lo que da los
+Lo que **no** se salta nunca: el camino de un pedido (9), el modelo (14), el pipeline de un
+entrenamiento (15), los sockets (16), la ronda (17), el código de la API (19) y la demo (24). Son lo que faltó en la PC4 y lo que da los
 puntos de Implementación e Interfaz.
 
 ### Transiciones

@@ -225,7 +225,8 @@ métricas, cada una llamada por lo que mide:
 
 - **Número de nodos**: los nodos del pool, con su nombre, su dirección, sus workers, su latencia (la
   del último `PING`) y si están libres.
-- **Uso de CPU**: el protocolo no transporta el CPU de cada nodo, así que la pantalla no lo inventa.
+- **Uso de CPU**: los mensajes del protocolo no llevan el CPU de cada nodo (no se agregó a ellos), así
+  que la pantalla no lo inventa.
   Muestra el CPU y la memoria del **proceso coordinador**, que la API publica en `GET /api/metricas`,
   y el **tiempo de respuesta de cada nodo en cada ronda**, medido desde el coordinador, que es lo que
   se sabe del trabajo de los nodos.
