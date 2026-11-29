@@ -1,0 +1,252 @@
+# Las bases del sistema después de un recorrido hecho desde la interfaz
+# Fecha: 2026-11-28 19:50 -05 · máquina: A019803 · commit: 832bb87 (develop) · Compose: proyecto aire-tb2-bases, levantado limpio con --scale nodo=2
+# Recorrido, como admin desde la UI: cargar el escenario (667 lecturas del 14 y 15/12/2021); simular un día (CA-ESP-01, 21/12/2021,
+# 48 lecturas); una lectura a mano (CA-AYAS-01, 16/12/2021 01:00, PM2.5 2.8 y PM10 3.3, la real del silver); un entrenamiento desde
+# Entrenamiento con 2 nodos, 1 réplica y semilla 42, que dejó activo su modelo; y otra lectura a mano después (CA-AYAS-01, 16/12/2021
+# 02:00, PM2.5 4.3 y PM10 5.9, también del silver), que ya lleva el modelo_id nuevo.
+# Nombres del código: los campos de modelos son _id, creado, origen, receta, gold_sha256, estandarizacion (media y desviación),
+# centroides_std, centroides, regimenes, inercia, iteraciones y activo; aquí se omiten los cuatro con arreglos. Las claves de Redis
+# son estacion:{id}:regimen, entrenamiento:{id}:punto y modelo:activo.
+
+$ docker compose -p aire-tb2-bases exec -T mongo mongosh --quiet aire_distribuido --eval 'for (const c of ["estaciones","predicciones","modelos","entrenamientos","eventos_cluster"]) print(c.padEnd(16), db.getCollection(c).countDocuments({}))'
+estaciones       33
+predicciones     717
+modelos          2
+entrenamientos   1
+eventos_cluster  6
+
+$ docker compose -p aire-tb2-bases exec -T mongo mongosh --quiet aire_distribuido --eval 'db.predicciones.aggregate([{$group:{_id:"$estacion",n:{$sum:1},alertas:{$sum:{$cond:["$alerta",1,0]}}}},{$sort:{_id:1}}]).forEach(d=>print(d._id.padEnd(12), String(d.n).padStart(5), String(d.alertas).padStart(5)))'
+CA-AYAS-01      50     0
+CA-CG-01        48     0
+CA-CH-03        48     0
+CA-COLQ-01      48     0
+CA-CP-01        48     0
+CA-ESP-01       94    18
+CA-HU-04        48    31
+CA-HU-09        47     2
+CA-HUA-01       48     0
+CA-HUAR-01      48     0
+CA-MAC-01       48     0
+CA-ROM-01       48     0
+CA-SOC-01       48     0
+CA-TAL-01       46     0
+
+$ docker compose -p aire-tb2-bases exec -T mongo mongosh --quiet aire_distribuido --eval 'printjson(db.predicciones.find({estacion:"CA-ESP-01"}).sort({fecha_hora:-1,ts:-1}).limit(1).toArray()[0])'
+{
+  _id: ObjectId('6b0b7697fc2814a7d19a078a'),
+  ts: ISODate('2026-11-29T00:49:27.259Z'),
+  estacion: 'CA-ESP-01',
+  fecha_hora: ISODate('2021-12-22T05:00:00.000Z'),
+  pm2_5: 4.3,
+  pm10: 4.8,
+  regimen: 0,
+  excede_eca: false,
+  media_24h: {
+    pm2_5: 22.59166666666667,
+    pm10: 131.9,
+    lecturas: 24
+  },
+  alerta: true,
+  inca: 'moderada',
+  modelo_id: 'sembrado-kmeans-json',
+  ms: 0.049512
+}
+
+$ docker compose -p aire-tb2-bases exec -T mongo mongosh --quiet aire_distribuido --eval 'printjson(db.predicciones.find().sort({ts:-1}).limit(1).toArray()[0])'
+{
+  _id: ObjectId('6b0b76a7fc2814a7d19a0790'),
+  ts: ISODate('2026-11-29T00:49:43.930Z'),
+  estacion: 'CA-AYAS-01',
+  fecha_hora: ISODate('2021-12-16T07:00:00.000Z'),
+  pm2_5: 4.3,
+  pm10: 5.9,
+  regimen: 0,
+  excede_eca: false,
+  media_24h: {
+    pm2_5: 6.516666666666668,
+    pm10: 14.3125,
+    lecturas: 24
+  },
+  alerta: false,
+  inca: 'buena',
+  modelo_id: 'entrenado-e-20261128-1949',
+  ms: 0.029323
+}
+
+$ docker compose -p aire-tb2-bases exec -T mongo mongosh --quiet aire_distribuido --eval 'printjson(db.entrenamientos.find({},{rondas:{$slice:2}}).sort({inicio:-1}).limit(1).toArray()[0])'
+{
+  _id: 'e-20261128-1949',
+  inicio: ISODate('2026-11-29T00:49:37.331Z'),
+  fin: ISODate('2026-11-29T00:49:37.448Z'),
+  estado: 'terminado',
+  parametros: {
+    nodos: 2,
+    replicas: 1,
+    semilla: Long('42')
+  },
+  nodos: [
+    {
+      nombre: 'c6e55701614d-1',
+      direccion: '172.20.0.7:38526',
+      workers: 14,
+      rango: {
+        desde: 0,
+        hasta: 32937
+      }
+    },
+    {
+      nombre: 'efb81f22529c-1',
+      direccion: '172.20.0.6:43386',
+      workers: 14,
+      rango: {
+        desde: 32937,
+        hasta: 65873
+      }
+    }
+  ],
+  rondas: [
+    {
+      iter: 1,
+      inercia: 73075.49583192292,
+      ms_ronda: 0.848286,
+      ms_fusion: 0.002676,
+      ms_por_nodo: {
+        'c6e55701614d-1': 0.799981,
+        'efb81f22529c-1': 0.829857
+      }
+    },
+    {
+      iter: 2,
+      inercia: 57902.130936429574,
+      ms_ronda: 0.456465,
+      ms_fusion: 0.00209,
+      ms_por_nodo: {
+        'c6e55701614d-1': 0.341711,
+        'efb81f22529c-1': 0.446919
+      }
+    }
+  ],
+  iteraciones: 44,
+  paro: 'tolerancia',
+  dif_secuencial: 7.66053886991358e-15,
+  ms_total: 68.497558,
+  modelo_id: 'entrenado-e-20261128-1949',
+  aviso: null,
+  error: null
+}
+
+$ docker compose -p aire-tb2-bases exec -T mongo mongosh --quiet aire_distribuido --eval 'db.modelos.find({},{centroides:0,centroides_std:0,estandarizacion:0,regimenes:0}).sort({creado:-1}).forEach(printjson)'
+{
+  _id: 'entrenado-e-20261128-1949',
+  creado: ISODate('2026-11-29T00:49:37.446Z'),
+  origen: 'e-20261128-1949',
+  receta: {
+    features: [
+      'pm2_5',
+      'pm10'
+    ],
+    log1p: [],
+    nivel: 'absoluto',
+    k: 3,
+    semilla: Long('42'),
+    semillas: 10,
+    tolerancia: 0.000001,
+    max_iter: 100,
+    workers: 0,
+    chunk: 1000
+  },
+  gold_sha256: '2fdace5ad8599149c9ed2b177151881025d895a50738519d9358d537236f87f7',
+  inercia: 50950.366891062746,
+  iteraciones: 44,
+  activo: true
+}
+{
+  _id: 'sembrado-kmeans-json',
+  creado: ISODate('2026-11-02T04:59:16.218Z'),
+  origen: 'sembrado',
+  receta: {
+    features: [
+      'pm2_5',
+      'pm10'
+    ],
+    log1p: [],
+    nivel: 'absoluto',
+    k: 3,
+    semilla: Long('42'),
+    semillas: 10,
+    tolerancia: 0.000001,
+    max_iter: 100,
+    workers: 0,
+    chunk: 1000
+  },
+  gold_sha256: '2fdace5ad8599149c9ed2b177151881025d895a50738519d9358d537236f87f7',
+  inercia: 50950.36689106275,
+  iteraciones: 44,
+  activo: false
+}
+
+$ docker compose -p aire-tb2-bases exec -T mongo mongosh --quiet aire_distribuido --eval 'db.eventos_cluster.find().sort({ts:-1}).limit(6).forEach(printjson)'
+{
+  _id: ObjectId('6b0b76a3fc2814a7d19a078f'),
+  ts: ISODate('2026-11-29T00:49:39.402Z'),
+  tipo: 'alta',
+  nodo: 'efb81f22529c-1',
+  detalle: '172.20.0.6:60336: 14 workers, latencia 0.05 ms'
+}
+{
+  _id: ObjectId('6b0b76a3fc2814a7d19a078e'),
+  ts: ISODate('2026-11-29T00:49:39.401Z'),
+  tipo: 'alta',
+  nodo: 'c6e55701614d-1',
+  detalle: '172.20.0.7:58200: 14 workers, latencia 0.13 ms'
+}
+{
+  _id: ObjectId('6b0b76a1fc2814a7d19a078d'),
+  ts: ISODate('2026-11-29T00:49:37.400Z'),
+  tipo: 'baja',
+  nodo: 'efb81f22529c-1',
+  detalle: '172.20.0.6:43386: entrenamiento e-20261128-1949 terminado'
+}
+{
+  _id: ObjectId('6b0b76a1fc2814a7d19a078c'),
+  ts: ISODate('2026-11-29T00:49:37.400Z'),
+  tipo: 'baja',
+  nodo: 'c6e55701614d-1',
+  detalle: '172.20.0.7:38526: entrenamiento e-20261128-1949 terminado'
+}
+{
+  _id: ObjectId('6b0b7671fc2814a7d19a04bf'),
+  ts: ISODate('2026-11-29T00:48:49.214Z'),
+  tipo: 'alta',
+  nodo: 'c6e55701614d-1',
+  detalle: '172.20.0.7:38526: 14 workers, latencia 0.10 ms'
+}
+{
+  _id: ObjectId('6b0b7671fc2814a7d19a04be'),
+  ts: ISODate('2026-11-29T00:48:49.120Z'),
+  tipo: 'alta',
+  nodo: 'efb81f22529c-1',
+  detalle: '172.20.0.6:43386: 14 workers, latencia 0.13 ms'
+}
+
+$ docker compose -p aire-tb2-bases exec -T redis redis-cli DBSIZE
+16
+
+$ docker compose -p aire-tb2-bases exec -T redis redis-cli --scan --pattern 'modelo:*'
+modelo:activo
+
+$ docker compose -p aire-tb2-bases exec -T redis redis-cli --scan --pattern 'entrenamiento:*'
+entrenamiento:e-20261128-1949:punto
+
+$ docker compose -p aire-tb2-bases exec -T redis redis-cli --scan --pattern 'estacion:*' | wc -l
+14
+
+$ docker compose -p aire-tb2-bases exec -T redis redis-cli GET estacion:CA-ESP-01:regimen
+{"fecha_hora":"2021-12-22T00:00:00-05:00","regimen":0,"excede_eca":false,"media_24h":{"pm2_5":22.59166666666667,"pm10":131.9,"lecturas":24},"alerta":true,"inca":"moderada","ts":"2026-11-28T19:49:27-05:00"}
+
+$ docker compose -p aire-tb2-bases exec -T redis redis-cli GET entrenamiento:e-20261128-1949:punto
+{"iter":44,"centroides":[[-0.3810318622031203,-0.37347837176132137],[3.8292692196401195,4.165192564331025],[0.7708406277322729,0.7164537638219931]]}
+
+$ docker compose -p aire-tb2-bases exec -T redis redis-cli GET modelo:activo | jq -c '{_id, origen, activo, creado}'
+{"_id":"entrenado-e-20261128-1949","origen":"e-20261128-1949","activo":true,"creado":"2026-11-28T19:49:37.446-05:00"}
+
