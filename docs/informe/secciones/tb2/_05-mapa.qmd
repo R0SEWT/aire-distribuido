@@ -13,21 +13,21 @@ el orden de la rúbrica del Trabajo Final y de los puntos de cada entregable.
 | Criterio de la rúbrica o punto del enunciado | Dónde está en este informe |
 |:---|:---|
 | **Rúbrica del Trabajo Final** | |
-| Planteamiento: problema, *dataset*, diagrama de arquitectura detallado, restricciones del trabajo | El problema y la pregunta en la @sec-pregunta; el caso y la arquitectura en la @sec-caso (@fig-arquitectura); el despliegue en la @fig-despliegue |
-| Implementación: carga concurrente de más de 1 M de registros, entrenamiento paralelo con goroutines, Docker, puertos, canales, API que consume el frontend, predicciones en tiempo real y métricas | Carga: @sec-limpieza y @sec-paralelizacion. Entrenamiento distribuido y sockets: @sec-distribucion y @sec-sockets. Docker: @sec-despliegue. API: @sec-api, con el camino al clúster en la @sec-camino |
+| Planteamiento: problema, *dataset*, diagrama de arquitectura detallado, restricciones del trabajo | El problema y la pregunta en la @sec-pregunta; el caso y la arquitectura en la @sec-caso (@fig-arquitectura); el pipeline y la secuencia de un entrenamiento en la @sec-pipeline-entrenamiento; el despliegue en la @fig-despliegue |
+| Implementación: carga concurrente de más de 1 M de registros, entrenamiento paralelo con goroutines, Docker, puertos, canales, API que consume el frontend, predicciones en tiempo real y métricas | Carga: @sec-limpieza y @sec-paralelizacion. Entrenamiento distribuido y sockets: @sec-distribucion y @sec-sockets. Docker: @sec-despliegue. API: @sec-api, con el camino al clúster en la @sec-camino. Métricas de rendimiento: @sec-metricas-tb2 |
 | Interfaz: framework, menú, parámetros desde la interfaz, tiempo real, experiencia de usuario, impacto social | @sec-frontend: módulos (@tbl-modulos), experiencia de usuario (@sec-ux) y tiempo real (@sec-tiempo-real) |
 | Informe: estructura, resultados y conclusiones, historial de versiones con Git Flow, Kanban, participación | Este documento; historial en el Anexo C, Kanban en el Anexo B, participación en el Anexo D |
 | Video de 6 minutos | Anexo A |
 | **Entregable 3 (TB2)** | |
 | Desarrollo del frontend web, con un diseño adecuado a la experiencia del usuario final | @sec-frontend |
 | Integración del frontend con la API concentradora y políticas de seguridad de la API | @sec-integracion: un solo origen (@sec-mismo-origen), políticas (@tbl-politicas) y su prueba (@sec-politicas-probadas) |
-| Evaluación experimental: datos de prueba, pruebas de funcionalidad, respuesta a la pregunta de impacto social | @sec-evaluacion: datos de prueba (@tbl-series), pruebas (@sec-pruebas-funcionalidad), latencia (@sec-latencia-tb2) e impacto (@sec-impacto) |
+| Evaluación experimental: datos de prueba, pruebas de funcionalidad, respuesta a la pregunta de impacto social | @sec-evaluacion: datos de prueba (@tbl-series), pruebas (@sec-pruebas-funcionalidad), latencia (@sec-latencia-tb2), métricas de rendimiento (@sec-metricas-tb2) e impacto (@sec-impacto) |
 | Documentación: el informe final contiene los entregables con las correcciones | Este documento; las correcciones en la @sec-correcciones |
 | GitHub, Kanban y reporte de participación | Anexos A a D |
 | **Entregable 2 (PC4)** | |
 | Distribución: clúster de nodos, topología de red y funcionamiento en Go | @sec-distribucion: topología (@sec-topologia), sockets y puertos (@sec-sockets), barrera, fusión y fallas |
 | API: Swagger, funcionamiento en Go, menos de 100 ms, pruebas con Postman | @sec-api: Swagger (@sec-swagger), servidor (@sec-servidor), latencia (@sec-latencia) y Postman (@sec-postman) |
-| Bases de datos: entidades y registros | @sec-bases |
+| Bases de datos: entidades y registros | @sec-bases; lo que guardan los flujos del TB2, en la @sec-registros-tb2 |
 | Evidencias de implementación y pruebas de funcionamiento | @sec-evidencias-pc4 |
 | **Entregable 1 (PC3)** | |
 | Caso, problema, motivación y pregunta de impacto social | @sec-caso y @sec-pregunta |
@@ -39,7 +39,7 @@ el orden de la rúbrica del Trabajo Final y de los puntos de cada entregable.
 Dónde está cada criterio de la rúbrica y cada punto de los tres entregables
 :::
 
-## Observaciones de la PC4 y cómo se atendieron {#sec-correcciones}
+## Observaciones del docente y cómo se atendieron {#sec-correcciones}
 
 El docente hizo cinco observaciones al informe de la PC4. La @tbl-correcciones las resume, con lo que
 se cambió y dónde está ahora. Además de esas cinco, todo el código del informe va ahora como texto:
@@ -55,4 +55,19 @@ en la PC4 los listados se insertaban como imágenes, y en una imagen no se puede
 | No se ubica en el Kanban la tarea «Diagrama de entidades de MongoDB y Redis» | La tarjeta estaba (la #76, cerrada antes de la entrega), pero la captura era una tabla de 95 filas sin marcar. Ahora el anexo da el enlace directo de cada tarjeta, incluida esa, y el tablero va en vista de tablero: entero, y con solo las tarjetas del TB2 | Anexo B (@tbl-kanban-tb2, @fig-kanban-tb2 y @fig-kanban-tb2-tarjetas) |
 
 Observaciones del docente a la PC4 y dónde se atendieron
+:::
+
+En la presentación del TB2 en clase, el docente pidió cinco cosas más. La @tbl-criticas-tb2 dice dónde
+se atendió cada una.
+
+::: {#tbl-criticas-tb2 tbl-colwidths="[34,36,30]"}
+| Lo que pidió el docente en clase | Qué se cambió | Dónde está ahora |
+|:---|:---|:---|
+| Las figuras apaisadas, en una hoja horizontal | El modelo de datos y la arquitectura van cada uno en su propia página horizontal, derechos, y ya no girados dentro de una página vertical; los dos diagramas nuevos del entrenamiento, también | @fig-entidades y @fig-arquitectura |
+| Tomas de tiempo del entrenamiento y de las cargas, con más métricas | Una sección de métricas de rendimiento: las mediciones del sistema con su procedencia (máquina, fecha, commit y comando), el entrenamiento por la API por nodos y réplicas, y el cargador por bloque y por workers, con tablas y figuras generadas desde los reportes | @sec-metricas-tb2 (@tbl-metricas, @tbl-entrenamiento-compose, @fig-entrenamiento-compose, @tbl-cargador-bloques, @fig-cargador-speedup) |
+| Un diagrama del pipeline de entrenamiento y de los nodos distribuidos | Dos diagramas nuevos, cada uno en su hoja horizontal: el recorrido de un entrenamiento por los procesos y los mensajes de una corrida en el tiempo, explicados con las piezas de los laboratorios | @fig-pipeline-entrenamiento y @fig-secuencia-entrenamiento, en la @sec-pipeline-entrenamiento |
+| Evidencia de que se guarda en la base de datos | Qué escribe cada flujo del TB2 en MongoDB y en Redis, y las consultas a las dos bases después del recorrido de punta a punta, como texto | @sec-registros-tb2 (@tbl-flujos-bases) |
+| Conclusiones de acuerdo con los objetivos específicos | Una conclusión por objetivo específico del TB2, en el mismo orden, cada una con su prueba | Conclusiones del Entregable 3 |
+
+Lo que pidió el docente en la presentación del TB2 y dónde se atendió
 :::

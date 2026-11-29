@@ -1,4 +1,5 @@
-<!-- Copia de secciones/_04-caso.qmd para el informe del TB2: la figura de la arquitectura es la final (arquitectura-tb2).
+<!-- Copia de secciones/_04-caso.qmd para el informe del TB2: la figura de la arquitectura es la final (arquitectura-tb2),
+en una página horizontal.
 El resto, como se entregó en la PC3. -->
 <!-- f.1) Presentación del caso a resolver. -->
 
@@ -165,10 +166,12 @@ distribución de la parte B. La figura es la arquitectura final, la del TB2: la 
 anunciaba nodos por VPN y en Colab que no se hicieron (@tbl-cambios-pc3) y no mostraba el servidor
 web de la interfaz.
 
-<!-- Copia girada que arma render.sh en generado/local/ desde ../diagramas/arquitectura-tb2.png (apaisado: a lo
-ancho de la página no se lee). El aviso si-falta mira el PNG original. -->
+<!-- El diagrama es apaisado (3474 × 1422): va en su propia página horizontal (filtros/informe.lua, punto 8, y
+apaisado.py, que la agranda al ancho de esa hoja). -->
 
-![Arquitectura de la solución: el cargador concurrente (A), el K-Means en los nodos (B), la API coordinadora con MongoDB y Redis (C) y la interfaz servida por Caddy (D), desplegados con Docker Compose. El diagrama es apaisado y va girado: su parte superior queda a la izquierda de la página](generado/local/arquitectura-girada.png){#fig-arquitectura width=9cm}
+::: apaisado
+![Arquitectura de la solución: el cargador concurrente (A), el K-Means en los nodos (B), la API coordinadora con MongoDB y Redis (C) y la interfaz servida por Caddy (D), desplegados con Docker Compose](../diagramas/arquitectura-tb2.png){#fig-arquitectura width=15.5cm}
+:::
 
 :::: {si-falta="../diagramas/arquitectura-tb2.png"}
 ::: {.callout-warning title="PENDIENTE"}
@@ -222,6 +225,6 @@ Capas de datos (medallón) y quién produce cada una
   entrega sale de `release/pc3` hacia `main` (@sec-evidencias).
 - **Los datos no se versionan**: el CSV pesa 1,3 GB; el repositorio lleva solo una muestra pequeña
   en `data/sample/` para las pruebas y la integración continua.
-- **Capturas reales** de la terminal para cada ejecución que cita el informe. En la PC4, las salidas de
+- **Salidas reales** de cada ejecución que cita el informe. En la PC4, las salidas de
   los pedidos se volcaron a imagen, con el pedido a la vista, y se dice así donde aparecen; en el
   TB2, las salidas van como texto y las capturas son de la interfaz real.

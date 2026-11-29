@@ -47,8 +47,13 @@ directos. **Todo el código va como texto**: `listados_imagen.py` no corre para 
 aviso `si-falta`, que desaparece cuando llega el PNG. La del Kanban va en `capturas/tb2/kanban/tablero.png`.
 
 **Diagramas.** `../diagramas/arquitectura-tb2.drawio` (la arquitectura final, con el Caddy de la interfaz y
-sin los nodos por VPN que no se hicieron; va girada a página completa, como la de entidades) y
-`despliegue-tb2.drawio` (lo genera `generar-despliegue.py`, con el servicio `web`).
+sin los nodos por VPN que no se hicieron) y
+`despliegue-tb2.drawio` (lo genera `generar-despliegue.py`, con el servicio `web`). La arquitectura y el
+modelo de datos son apaisados: en el informe del TB2 cada uno va en su propia página horizontal, dentro de
+un `::: apaisado`. El filtro deja las marcas y `apaisado.py`, después del render, pone las secciones de Word
+y agranda la figura al ancho de esa hoja. Lo mismo el pipeline y la secuencia de un entrenamiento
+(`pipeline-entrenamiento.drawio` y `secuencia-entrenamiento.drawio`, de `generar-entrenamiento.py`), que
+explica la sección de distribución.
 
 **El índice.** Además de marcar el campo para que Word lo actualice, `render.sh` corre `indice.py`, que
 escribe en el campo las entradas con sus páginas medidas con LibreOffice: fuera de Word (el visor del Aula,
