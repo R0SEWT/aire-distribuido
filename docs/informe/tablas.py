@@ -281,6 +281,7 @@ LISTAS = ("placeholders", "sinteticos", "desactualizadas", "faltantes", "problem
 class Informe:
     def __init__(self, entrada: Path, salida: Path, reports: Path):
         self.entrada, self.salida, self.reports = entrada, salida, reports
+        self.graficos = AQUI / "generado" / "graficos"
         self.datos: dict[str, dict] = {}
         self.cifras: dict[str, dict] = {}
         # Lo que falta o no cuadra se anota por entregable: lo de la PC4 (ámbito "pc4") no cambia el
@@ -3418,15 +3419,43 @@ class Informe:
         # 2. El entrenamiento por la API del Compose.
         e = m["entrenamiento_compose"]
         p, res = e["procedencia"], e["cifras"]["resumen"]
+        # Las corridas que no terminaron (abortadas o con error del pedido) no entran en las medianas del medidor: cada
+        # fila dice cuántas terminaron, y una configuración sin ninguna queda sin cifras en lugar de romper el informe.
+        def terminadas(r):
+            return r.get("terminadas", r["repeticiones"])
         filas = []
         for r in sorted(res, key=lambda r: (r["replicas"], r["nodos"])):
-            filas.append((entero(r["replicas"]), entero(r["filas"]), entero(r["nodos"]),
-                          f"{tiempo(r['ms_total_mediana'])} ({tiempo(r['ms_total_min'])} a {tiempo(r['ms_total_max'])})",
+            if terminadas(r) == 0:
+                total = f"sin corridas terminadas (0 de {entero(r['repeticiones'])})"
+            else:
+                total = f"{tiempo(r['ms_total_mediana'])} ({tiempo(r['ms_total_min'])} a {tiempo(r['ms_total_max'])})"
+                if terminadas(r) < r["repeticiones"]:
+                    total += f"; {entero(terminadas(r))} de {entero(r['repeticiones'])} terminadas"
+            filas.append((entero(r["replicas"]), entero(r["filas"]), entero(r["nodos"]), total,
                           tiempo(r["ms_rondas_mediana"]), tiempo(r["ms_fuera_de_rondas_mediana"]), tiempo(r["ms_ronda_p50_mediana"]),
                           decimal(r["speedup_total"], 2)))
         t = pd.DataFrame(filas, columns=["Réplicas", "Filas", "Nodos", "Total (ms): mediana (mín. a máx.)", "En rondas (ms)",
                                          "Fuera de rondas (ms)", "Una ronda, p50 (ms)", "Mediana de 1 nodo ÷ mediana"])
         iters = sorted({i for r in res for i in r["iteraciones"]})
+        difs = [r["dif_secuencial_max"] for r in res if r["dif_secuencial_max"] is not None]
+        n_rep, n_term = sum(r["repeticiones"] for r in res), sum(terminadas(r) for r in res)
+        fallidas = e["cifras"].get("fallidas") or []
+        if n_term == n_rep:
+            estado = (f"Mediana de {entero(max(r['repeticiones'] for r in res))} repeticiones por configuración, todas terminadas, "
+                      f"con {lista(iters)} iteraciones")
+        else:
+            por_estado = {}
+            for f in fallidas:
+                por_estado[f["estado"]] = por_estado.get(f["estado"], 0) + 1
+            detalle = ", ".join(f"{entero(n)} con estado «{estado_f}»" for estado_f, n in sorted(por_estado.items()))
+            estado = (f"Mediana de las corridas terminadas de cada configuración: terminaron {entero(n_term)} de {entero(n_rep)}"
+                      + (f" (no terminaron: {detalle})" if detalle else "")
+                      + "; las que no terminaron no entran en las cifras"
+                      + (f". Las terminadas tuvieron {lista(iters)} iteraciones" if iters else ""))
+            if any(terminadas(r) > 0 and terminadas(r) % 2 == 0 for r in res):
+                estado = ("En la @fig-entrenamiento-compose, una configuración con un número par de corridas terminadas muestra "
+                          "la menor de sus dos corridas centrales. " + estado)
+        diferencia = (f"; la mayor diferencia con el K-Means secuencial fue {cientifica(max(difs))}" if difs else "")
         workers = sorted({n["workers"] for n in p.get("pool", [])})
         carga = (p.get("carga") or {}).get("max_1min_durante")
         self.tabla(archivos["tbl-entrenamiento-compose"], o, {}, "tbl-entrenamiento-compose", titulos["tbl-entrenamiento-compose"],
@@ -3434,9 +3463,7 @@ class Informe:
                    fuente=f"Fuente: `reports/entrenamiento_compose.json`, escrito por {self.comando_corto(p['comando'])} el "
                           f"{dia(p['fecha'])} en {maquina(p)} ({entero(p['cpus_logicas'])} CPU lógicas), commit `{p['commit'][:7]}`; "
                           "`ms_total` lo mide la API y se lee de MongoDB (`GET /api/entrenamientos/{id}`).",
-                   nota=f"Mediana de {entero(res[0]['repeticiones'])} repeticiones por configuración, todas terminadas, con "
-                        f"{lista(iters)} iteraciones; la mayor diferencia con el K-Means secuencial fue "
-                        f"{cientifica(max(r['dif_secuencial_max'] for r in res))}. «En rondas» suma la barrera de cada iteración "
+                   nota=f"{estado}{diferencia}. «En rondas» suma la barrera de cada iteración "
                         "(el cómputo de los nodos más la red); «fuera de rondas» es el resto: la carga del gold en los nodos, la "
                         "fusión y el cierre. Cada columna es la mediana de esa medida, así que las dos partes no suman exactamente "
                         "el total. Cada nodo usó "
@@ -3482,19 +3509,23 @@ class Informe:
         # 4. Las cifras que cita el texto.
         r = {(x["nodos"], x["replicas"]): x for x in res}
         reps = sorted({x["replicas"] for x in res})
+
+        def extremo(f, campo):
+            xs = [x[campo] for x in res if x[campo] is not None]
+            return f(xs) if xs else None
         self.cifras["metricas"] = {
             "n": entero(len(m)), "ent_fecha": dia(p["fecha"]), "ent_maquina": maquina(p), "ent_commit": p["commit"][:7],
-            "ent_cpus": entero(p["cpus_logicas"]), "ent_workers": lista(workers), "ent_repes": entero(res[0]["repeticiones"]),
+            "ent_cpus": entero(p["cpus_logicas"]), "ent_workers": lista(workers), "ent_repes": entero(max(x["repeticiones"] for x in res)),
             "ent_reps_min": entero(reps[0]), "ent_reps_max": entero(reps[-1]),
             "ent_nodos_max": entero(max(x["nodos"] for x in res)),
-            "ent_total_min_reps": tiempo(r[(1, reps[0])]["ms_total_mediana"]),
-            "ent_total_max_reps": tiempo(r[(1, reps[-1])]["ms_total_mediana"]),
-            "ent_ronda_min_reps": tiempo(r[(1, reps[0])]["ms_ronda_p50_mediana"]),
-            "ent_ronda_max_reps": tiempo(r[(1, reps[-1])]["ms_ronda_p50_mediana"]),
-            "ent_fuera_min": tiempo(min(x["ms_fuera_de_rondas_mediana"] for x in res)),
-            "ent_fuera_max": tiempo(max(x["ms_fuera_de_rondas_mediana"] for x in res)),
-            "ent_cociente_min": decimal(min(x["speedup_total"] for x in res), 2),
-            "ent_cociente_max": decimal(max(x["speedup_total"] for x in res), 2),
+            "ent_total_min_reps": tiempo((r.get((1, reps[0])) or {}).get("ms_total_mediana")),
+            "ent_total_max_reps": tiempo((r.get((1, reps[-1])) or {}).get("ms_total_mediana")),
+            "ent_ronda_min_reps": tiempo((r.get((1, reps[0])) or {}).get("ms_ronda_p50_mediana")),
+            "ent_ronda_max_reps": tiempo((r.get((1, reps[-1])) or {}).get("ms_ronda_p50_mediana")),
+            "ent_fuera_min": tiempo(extremo(min, "ms_fuera_de_rondas_mediana")),
+            "ent_fuera_max": tiempo(extremo(max, "ms_fuera_de_rondas_mediana")),
+            "ent_cociente_min": decimal(extremo(min, "speedup_total"), 2),
+            "ent_cociente_max": decimal(extremo(max, "speedup_total"), 2),
             "carg_lx_speedup_12": decimal(por["lx"][12]["speedup"], 2), "carg_l1_speedup_12": decimal(por["l1"][12]["speedup"], 2),
             "carg_wn_speedup_12": decimal(por["wn"][12]["speedup"], 2), "carg_wn_cpus": entero(pw["cpus_logicas"]),
             "carg_bloque_mejor_lx": entero(min(bl, key=lambda k: bl[k]["mediana_s_4_workers"])),
@@ -3503,7 +3534,7 @@ class Informe:
 
         # 5. Las figuras: con matplotlib (uv run tablas.py) se dibujan; sin él, se comprueba que las versionadas sean de
         # este mismo consolidado.
-        carpeta = AQUI / "generado" / "graficos"
+        carpeta = self.graficos
         sello = carpeta / "origen.json"
         fuente_ent = self.reports / "entrenamiento_compose.json"
         if not fuente_ent.exists():
@@ -3518,12 +3549,17 @@ class Informe:
         corridas = json.loads(fuente_ent.read_text(encoding="utf-8"))["corridas"]
         mediana_corrida = {}
         for clave in r:
-            cs = sorted((c for c in corridas if (c["nodos"], c["replicas"]) == clave and c["estado"] == "terminado"),
+            cs = sorted((c for c in corridas if (c["nodos"], c["replicas"]) == clave and c["estado"] == "terminado"
+                         and c.get("ms_total") is not None and c.get("ms_rondas_suma") is not None),
                         key=lambda c: c["ms_total"])
-            mediana_corrida[clave] = cs[len(cs) // 2]
-            self.comprobar("reports/entrenamiento_compose.json", len(cs) % 2 == 1 and
-                           abs(cs[len(cs) // 2]["ms_total"] - r[clave]["ms_total_mediana"]) < 1e-6,
-                           f"la corrida mediana de {clave} no coincide con la mediana del resumen")
+            if not cs:
+                continue     # sin corridas terminadas: la figura deja ese lugar vacío, con un rótulo
+            # Con un número par de corridas, la menor de las dos centrales: una corrida real, no un promedio.
+            mediana_corrida[clave] = cs[(len(cs) - 1) // 2]
+            if len(cs) % 2 == 1:
+                self.comprobar("reports/entrenamiento_compose.json",
+                               abs(cs[len(cs) // 2]["ms_total"] - r[clave]["ms_total_mediana"]) < 1e-6,
+                               f"la corrida mediana de {clave} no coincide con la mediana del resumen")
         try:
             import matplotlib
             matplotlib.use("Agg")
@@ -3542,7 +3578,8 @@ class Informe:
 
         fig, ejes = plt.subplots(1, len(reps), figsize=(6.3, 2.5), dpi=220)
         for ax, rep in zip(ejes, reps):
-            nodos = sorted(n for (n, q) in r if q == rep)
+            todos = sorted(n for (n, q) in r if q == rep)
+            nodos = [n for n in todos if (n, rep) in mediana_corrida]
             dentro = [mediana_corrida[(n, rep)]["ms_rondas_suma"] for n in nodos]
             fuera = [mediana_corrida[(n, rep)]["ms_total"] - mediana_corrida[(n, rep)]["ms_rondas_suma"] for n in nodos]
             ax.bar(nodos, dentro, width=0.62, color=azul, label="en rondas (barrera: nodos + red)", edgecolor="white", linewidth=1)
@@ -3550,10 +3587,14 @@ class Informe:
                    edgecolor="white", linewidth=1)
             for n, a, b in zip(nodos, dentro, fuera):
                 ax.text(n, a + b, tiempo(a + b), ha="center", va="bottom", color=tinta, fontsize=7)
-            ax.set_title(f"{entero(rep)} réplica" + ("s" if rep > 1 else "") + f" ({entero(r[(nodos[0], rep)]['filas'])} filas)",
+            tope = max((a + b for a, b in zip(dentro, fuera)), default=1.0) * 1.18
+            for n in todos:
+                if n not in nodos:
+                    ax.text(n, tope * 0.06, "sin corridas\nterminadas", ha="center", va="bottom", color=tenue, fontsize=6.5)
+            ax.set_title(f"{entero(rep)} réplica" + ("s" if rep > 1 else "") + f" ({entero(r[(todos[0], rep)]['filas'])} filas)",
                          color=tinta, fontsize=8)
-            ax.set_xticks(nodos, [f"{n} nodo" + ("s" if n > 1 else "") for n in nodos])
-            ax.set_ylim(0, max(a + b for a, b in zip(dentro, fuera)) * 1.18)
+            ax.set_xticks(todos, [f"{n} nodo" + ("s" if n > 1 else "") for n in todos])
+            ax.set_ylim(0, tope)
             ax.yaxis.grid(True, color=rejilla, linewidth=0.6)
             ax.set_axisbelow(True)
         ejes[0].set_ylabel("tiempo total de la corrida mediana (ms)")
