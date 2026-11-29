@@ -30,7 +30,7 @@ que no repite el error.
 
 | Observación de la PC4 | Qué faltaba | Dónde se responde ahora |
 |:--|:--|:--|
-| No explica el código Go distribuido: listen, dial, puertos, patrones | Los listados mostraban `Ronda`, `Lloyd` y `Pool`, un nivel por encima de los sockets | Lámina 16 (el código de `net.Listen`, `Accept` y `DialContext`), lámina 17 (la ronda con su `WaitGroup`), respaldo de patrones; preguntas 10 a 16 |
+| No explica el código Go distribuido: listen, dial, puertos, patrones | Los listados mostraban `Ronda`, `Lloyd` y `Pool`, un nivel por encima de los sockets | Lámina 15 (el pipeline de un entrenamiento, de la UI a los nodos), lámina 16 (el código de `net.Listen`, `Accept` y `DialContext`), lámina 17 (la ronda con su `WaitGroup`), respaldo de patrones y la corrida en secuencia; preguntas 10 a 16 |
 | «Incorrecto: los chunks pasan a ser nodos, el WaitGroup pasa a ser una barrera a través de la red y el canal pasa a ser una conexión TCP» | Una analogía falsa al pie de la letra | Lámina 17: «entre procesos, sockets TCP; dentro de cada proceso, goroutines, canales y `WaitGroup`»; pregunta 13 |
 | No explica el código Go de la API ni cómo pasa la petición al clúster | «El servidor en Go» era prosa; no se dijo que las predicciones no pasan por el clúster | Lámina 9 (el camino de un pedido) y lámina 19 (el handler); preguntas 17 a 19 |
 | No incluye el Dockerfile ni el docker-compose; no explica el despliegue | Los archivos iban solo en el ZIP | Lámina 8 (servicios y puertos), respaldo de Docker Compose; preguntas 22 y 23 |
@@ -279,8 +279,8 @@ corre las rondas por TCP y, si el resultado coincide con el secuencial, reemplaz
 con un `Store` atómico. Las predicciones en curso terminan con el anterior. Si se piden más nodos que
 los libres, responde 422; si ya hay un entrenamiento en curso, 409.
 
-*Dónde:* `api/rutas.go:240`, `api/entrenamientos.go:267-284` (semáforo), `:517` · *Quién:* Rody ·
-*Lámina:* 9
+*Dónde:* `api/rutas.go:240`, `api/entrenamientos.go:267-284` (semáforo), `:517`,
+`docs/diagramas/pipeline-entrenamiento.png` · *Quién:* Rody · *Lámina:* 9 y 15
 
 ### 19. ¿Cómo demuestran que responde en menos de 100 ms?
 
