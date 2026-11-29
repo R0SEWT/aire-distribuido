@@ -14,6 +14,9 @@ Pandoc achica toda imagen al ancho del texto de la hoja vertical (16 cm), así q
 página horizontal se agrandan aquí, sin deformarlas, hasta el ancho del texto horizontal (ANCHO_CM) o
 hasta un alto que deje lugar al pie de la figura (ALTO_CM), lo que llegue primero.
 
+Dos `::: apaisado` seguidos, sin nada visible entre ellos, van en una sola sección horizontal, con un salto
+de página entre las figuras: si no, quedaría entre los dos una sección vertical vacía, una página en blanco.
+
 Corre después del render y antes de indice.py, que mide las páginas. Un documento sin marcas queda igual.
 """
 import os
@@ -35,7 +38,7 @@ EXTENSION = re.compile(r'<(wp:extent|a:ext)\s+cx="(\d+)"\s+cy="(\d+)"\s*/>')
 # 0,19 cm de margen a cada lado, y arriba va su pie.
 EMU_POR_CM = 360000
 ANCHO_CM = 24
-ALTO_CM = 13
+ALTO_CM = 14
 
 
 def agrandar(region: str) -> str:
@@ -45,6 +48,16 @@ def agrandar(region: str) -> str:
         factor = min(ANCHO_CM * EMU_POR_CM / cx, ALTO_CM * EMU_POR_CM / cy)
         return f'<{m.group(1)} cx="{round(cx * factor)}" cy="{round(cy * factor)}"/>'
     return EXTENSION.sub(escalar, region)
+
+
+SALTO = '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr><w:r><w:br w:type="page"/></w:r></w:p>'
+PARRAFO = re.compile(r"<w:p(?:\s[^>]*)?>.*?</w:p>|<w:p(?:\s[^>]*)?/>", re.S)
+
+
+def vacio(xml: str) -> bool:
+    """Si entre dos marcas no hay nada que se vea: solo espacios o párrafos sin texto, dibujo ni tabla."""
+    resto = PARRAFO.sub(lambda m: "" if not re.search(r"<w:(t|drawing|tbl|br)\b", m.group(0)) else m.group(0), xml)
+    return resto.strip() == ""
 
 
 def horizontal(seccion: str) -> str:
@@ -76,16 +89,25 @@ def procesar(xml: str) -> tuple[str, int]:
     vertical = TITULO.sub("", vertical_primera)
     apaisada = horizontal(vertical)
 
+    # Dos páginas horizontales seguidas, sin nada entre ellas, van en una sola sección con un salto de página:
+    # si no, quedaría entre las dos una sección vertical vacía, una página en blanco.
+    unidas = {i for i in range(1, len(marcas) - 1, 2) if vacio(xml[marcas[i].end():marcas[i + 1].start()])}
+
     partes, desde = [], 0
     for i, m in enumerate(marcas):
-        if m.group(1) == "inicio":
-            seccion = vertical_primera if i == 0 else vertical
-        else:
-            seccion = apaisada
         entre = xml[desde:m.start()]
         # Lo que hay entre una marca de inicio y la de fin es la página horizontal.
         partes.append(agrandar(entre) if m.group(1) == "fin" else entre)
-        partes.append(con_seccion(m.group(0), seccion))
+        if i in unidas:
+            partes.append(SALTO)
+        elif i - 1 in unidas:
+            partes.append(m.group(0))
+        else:
+            if m.group(1) == "inicio":
+                seccion = vertical_primera if i == 0 else vertical
+            else:
+                seccion = apaisada
+            partes.append(con_seccion(m.group(0), seccion))
         desde = m.end()
     partes.append(xml[desde:])
     salida = "".join(partes)

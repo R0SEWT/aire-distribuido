@@ -63,9 +63,9 @@ se atendió cada una.
 ::: {#tbl-criticas-tb2 tbl-colwidths="[34,36,30]"}
 | Lo que pidió el docente en clase | Qué se cambió | Dónde está ahora |
 |:---|:---|:---|
-| Las figuras apaisadas, en una hoja horizontal | El modelo de datos y la arquitectura van cada uno en su propia página horizontal, derechos, y ya no girados dentro de una página vertical | @fig-entidades y @fig-arquitectura |
+| Las figuras apaisadas, en una hoja horizontal | El modelo de datos y la arquitectura van cada uno en su propia página horizontal, derechos, y ya no girados dentro de una página vertical; los dos diagramas nuevos del entrenamiento, también | @fig-entidades y @fig-arquitectura |
 | Tomas de tiempo del entrenamiento y de las cargas, con más métricas | Una sección de métricas de rendimiento, con cada cifra y su procedencia (máquina, fecha y comando) | @sec-metricas-tb2 |
-| Un diagrama del pipeline de entrenamiento y de los nodos distribuidos | Un diagrama del recorrido de un entrenamiento por los nodos, explicado paso por paso | @sec-camino |
+| Un diagrama del pipeline de entrenamiento y de los nodos distribuidos | Dos diagramas nuevos, cada uno en su hoja horizontal: el recorrido de un entrenamiento por los procesos y los mensajes de una corrida en el tiempo, explicados con las piezas de los laboratorios | @fig-pipeline-entrenamiento y @fig-secuencia-entrenamiento, en la @sec-pipeline-entrenamiento |
 | Evidencia de que se guarda en la base de datos | Qué escribe cada flujo del TB2 en MongoDB y en Redis, y las consultas a las dos bases después del recorrido de punta a punta, como texto | @sec-registros-tb2 (@tbl-flujos-bases) |
 | Conclusiones de acuerdo con los objetivos específicos | Una conclusión por objetivo específico del TB2, en el mismo orden, cada una con su prueba | Conclusiones del Entregable 3 |
 

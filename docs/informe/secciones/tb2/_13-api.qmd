@@ -90,12 +90,8 @@ pedidos que estaban en vuelo y vacía las colas de escritura.
 El enunciado pide que la API haga «de coordinador del clúster, enviando tareas a los nodos de cómputo
 y unificando resultados». La única petición que llega a los nodos es la de un entrenamiento,
 `POST /api/entrenamientos`. Este es su recorrido completo, con el archivo y la función de cada paso:
-
-::: {.callout-warning title="PENDIENTE"}
-El diagrama del pipeline de un entrenamiento por los nodos distribuidos (observación del docente al TB2,
-issue #132), en `docs/diagramas/`, con su explicación. Lo prepara la sesión de la presentación en la rama
-`feature/tb2-diagrama-entrenamiento`.
-:::
+La @fig-pipeline-entrenamiento lo dibuja por procesos, y la @fig-secuencia-entrenamiento, mensaje por
+mensaje (@sec-pipeline-entrenamiento).
 
 1. Un administrador manda `POST /api/entrenamientos` con `{"nodos": 3, "replicas": 1, "semilla": 42}`
    y su token, desde la pantalla de entrenamiento (@sec-frontend) o desde Postman. En el despliegue,
