@@ -181,9 +181,11 @@ laboratorio el coordinador corrió fuera de Docker y escuchó en la IP de la PC.
 
 ### 12. ¿Por qué el nodo llama al coordinador y no al revés? ¿Por qué estrella?
 
-**Respuesta.** Porque así el nodo funciona detrás de cualquier red: Colab está detrás de NAT, y el
-firewall de Windows de las PC del laboratorio bloquea las conexiones entrantes (abrir el puerto pide
-administrador), mientras que las de salida pasan. Si pierde la conexión, vuelve a llamar solo. Estrella porque la fusión es una
+**Respuesta.** Porque el firewall de Windows de las PC del laboratorio bloquea las conexiones
+entrantes (abrir el puerto pide administrador), mientras que las de salida pasan: si el nodo es el
+que llama, funciona en una red que solo lo deja salir. Si pierde la conexión, vuelve a llamar solo.
+(Nodos en Colab, detrás de NAT, estaban planeados y no se hicieron; los nodos reales fueron las PC
+del laboratorio. Si preguntan por Colab, decirlo así.) Estrella porque la fusión es una
 suma de parciales que solo necesita el coordinador: los nodos no tienen nada que decirse. En clase
 vimos otras topologías, el anillo de la papa caliente y el P2P de Agrawala, donde los procesos se
 pasan un token o compiten por un recurso; aquí no hay token que circule ni recurso que excluir: cada

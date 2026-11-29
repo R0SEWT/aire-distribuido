@@ -76,7 +76,7 @@ Las MEDIA y las que marcó el corrector en frío quedaron así:
 | «bit a bit para todo W» (13) | Vale con el mismo chunk | «… y el mismo chunk» |
 | «Una iteración dura 2,03 ms» frente a 0,551 ms (13 y respaldo 39) | Parecía una contradicción | «2,03 ms con 1 worker y 0,551 ms con 12» |
 | «Sin condiciones de carrera: 549 funciones» (13 y 27) | El detector no prueba la ausencia, y el CI no corre las 549 | «`go test -race` no detecta carreras»; «ninguna detectada en las 524 funciones que compila el CI» (las 25 de integración van aparte; `-short`) |
-| «sin permisos de administrador: solo conexiones de salida» (16) | Escuchar no pide admin; lo que bloquea es el firewall | «Colab está detrás de NAT y el firewall de las PC del laboratorio bloquea las entrantes» |
+| «sin permisos de administrador: solo conexiones de salida» (16) | Escuchar no pide admin; lo que bloquea es el firewall | «el firewall de las PC del laboratorio bloquea las entrantes» (el 28/11 salió también Colab: el informe de la PC4 dice que esos nodos no se hicieron) |
 | «la barrera de una ronda mide 0,515 ms» (16, 27, 39) | El smoke es de `PING`, sin cálculo | «una ronda de `PING` a todos a la vez, sin cálculo: lo que la barrera paga en red» |
 | «la misma suma que en una máquina» (17) | Es la misma función; agrupar por nodo cambia el orden | «la misma función»; «en el orden de 10⁻¹⁵ … porque agrupar por nodo cambia el orden de la suma» |
 | «a lo sumo 1,3 × 10⁻¹⁵» frente a 7,7 × 10⁻¹⁵ (17, 27, respaldo 41) | Dos corridas distintas sin decirlo | «a lo sumo 1,3 × 10⁻¹⁵ en `cmd/distribuido`»; la captura, «7,7 × 10⁻¹⁵ … dentro de 10⁻⁹» |

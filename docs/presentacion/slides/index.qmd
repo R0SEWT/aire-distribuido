@@ -522,9 +522,9 @@ return marcador.DialContext(ctx, "tcp", *coordinador)
 ::: {.lista style="font-size: 0.6em;"}
 - **Topología en estrella**: la API coordina; los nodos no se hablan entre sí. La fusión es una
   suma de parciales, y solo el coordinador la necesita
-- **El nodo llama** (`Dial`): Colab está detrás de NAT, y el firewall de las PC del laboratorio
-  bloquea las conexiones entrantes (abrirlas pide administrador); las de salida pasan. Si pierde la
-  conexión, vuelve a llamar solo
+- **El nodo llama** (`Dial`): el firewall de las PC del laboratorio bloquea las conexiones
+  entrantes (abrirlas pide administrador); las de salida pasan. Si pierde la conexión, vuelve a
+  llamar solo
 - **Un mensaje = una línea de JSON** sobre la conexión TCP (`bufio` + `encoding/json` + `\n`),
   con `SetReadDeadline` y `SetWriteDeadline` para los plazos
 - En el laboratorio, con {{< meta cifras.smoke.nodos >}} PC como nodos y el coordinador fuera de
@@ -538,9 +538,9 @@ return marcador.DialContext(ctx, "tcp", *coordinador)
 [0:50 · Julio] Aquí están los sockets. La API abre dos con net.Listen: el 7070, TCP puro, para los
 nodos, y el 8080 para HTTP. Una goroutine hace Accept en un bucle y cada conexión nueva se atiende
 en su propia goroutine, que espera el HOLA del nodo con un plazo de 5 segundos.
-El nodo es el que marca, con net.Dialer y DialContext hacia api:7070. Lo hicimos así porque Colab
-está detrás de NAT y el firewall de Windows en las PC del laboratorio bloquea las conexiones
-entrantes; las de salida pasan sin pedir nada. Y si el nodo pierde la conexión, vuelve a llamar solo.
+El nodo es el que marca, con net.Dialer y DialContext hacia api:7070. Lo hicimos así porque el
+firewall de Windows en las PC del laboratorio bloquea las conexiones entrantes; las de salida pasan
+sin pedir nada. Y si el nodo pierde la conexión, vuelve a llamar solo.
 La topología es una estrella: los nodos no se hablan entre sí, porque la fusión es una suma de
 parciales y solo el coordinador la necesita. Cada mensaje es una línea de JSON sobre la conexión,
 leída con un bufio.Reader y escrita con un bufio.Writer, con plazos de lectura y escritura del

@@ -291,6 +291,11 @@ svg.g .p-orden { font-family: $font-family-monospace; font-size: 17px; }
 .reveal .demo-tabla table { font-size: 0.54em; width: 100%; }
 .reveal .demo-tabla td:first-child { font-family: $presentation-heading-font; font-weight: 800; color: $alto; }
 .reveal .demo-tabla td:nth-child(3), .reveal .demo-tabla td:nth-child(4) { white-space: nowrap; color: $suave; }
+// La demo de la PC4 (pc4.qmd): qué hacemos, qué demuestra y quién. La tercera columna es texto largo
+.reveal .demo-pc4 table { font-size: 0.56em; width: 100%; }
+.reveal .demo-pc4 td:first-child { font-family: $presentation-heading-font; font-weight: 800; color: $alto; }
+.reveal .demo-pc4 td:nth-child(2) { font-weight: 600; width: 30%; }
+.reveal .demo-pc4 td:nth-child(4) { white-space: nowrap; color: $suave; }
 
 // Latencia de la API
 svg.g .l-tramo { stroke: $azul-medio; stroke-width: 6; stroke-linecap: round; }
