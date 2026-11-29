@@ -150,12 +150,72 @@ tuvieron su evento ({{< meta cifras.frontend.ws_sin_evento >}} sin evento), y el
 
 ### Métricas de rendimiento {#sec-metricas-tb2}
 
+El sistema se midió en cada entregable: la carga del CSV, el K-Means paralelo y el distribuido, la barrera del
+protocolo en el laboratorio, la latencia de la API y la del WebSocket. La @tbl-metricas junta las
+{{< meta cifras.metricas.n >}} mediciones con su procedencia (la máquina, la fecha, el commit y el comando que la
+produjo) y dice en qué tabla de este informe está el detalle de cada una. Las dos que se hicieron para el TB2 son el
+entrenamiento distribuido por la API real y la carga del CSV por tamaño de bloque.
+
+{{< include generado/tablas/metricas.md >}}
+
+**El entrenamiento distribuido, por nodos y por tamaño.** `scripts/medir_entrenamiento.py` lanzó entrenamientos por
+`POST /api/entrenamientos`, el mismo pedido que manda la pantalla Entrenamiento, con 1 a
+{{< meta cifras.metricas.ent_nodos_max >}} nodos y con el gold repetido de {{< meta cifras.metricas.ent_reps_min >}} a
+{{< meta cifras.metricas.ent_reps_max >}} veces (réplicas), {{< meta cifras.metricas.ent_repes >}} veces cada
+configuración, y leyó de MongoDB el tiempo que mide la API (@tbl-entrenamiento-compose, @fig-entrenamiento-compose).
+Se lee sabiendo dónde corrió: los nodos son contenedores en la misma laptop, de
+{{< meta cifras.metricas.ent_cpus >}} CPU lógicas, y cada uno usa {{< meta cifras.metricas.ent_workers >}} workers.
+Sumar nodos no suma CPU, solo reparto y barrera, así que **no hay aceleración por nodos**: el cociente entre la
+mediana con un nodo y la mediana con más nodos va de {{< meta cifras.metricas.ent_cociente_min >}} a
+{{< meta cifras.metricas.ent_cociente_max >}} (1 sería el mismo tiempo; más de 1, más rápido). Lo que la medición sí
+muestra son dos cosas:
+
+- **El costo del protocolo.** Lo que no es ronda (la carga del gold en los nodos, la fusión y el cierre) queda entre
+  {{< meta cifras.metricas.ent_fuera_min >}} y {{< meta cifras.metricas.ent_fuera_max >}} ms en todas las
+  configuraciones. Con una réplica, es la mayor parte del tiempo total.
+- **Cómo crece el tiempo con el tamaño.** Con un nodo, el total pasa de
+  {{< meta cifras.metricas.ent_total_min_reps >}} ms con una réplica a {{< meta cifras.metricas.ent_total_max_reps >}}
+  ms con {{< meta cifras.metricas.ent_reps_max >}}, y una ronda, de {{< meta cifras.metricas.ent_ronda_min_reps >}} a
+  {{< meta cifras.metricas.ent_ronda_max_reps >}} ms. Con {{< meta cifras.metricas.ent_reps_max >}} réplicas, las rondas
+  son la mayor parte del tiempo.
+
+El entrenamiento con nodos en máquinas distintas no está medido. Lo más cercano es la barrera con 3 y 4 PC del
+laboratorio (@tbl-smoke), que mide la red del protocolo y no el cómputo.
+
+{{< include generado/tablas/entrenamiento_compose.md >}}
+
+![El tiempo total del entrenamiento por la API, por nodos y réplicas, partido en el de las rondas y el de fuera de ellas, en la corrida mediana de cada configuración](generado/graficos/entrenamiento_compose.png){#fig-entrenamiento-compose width=15.5cm}
+
+:::: {si-falta="generado/graficos/entrenamiento_compose.png"}
 ::: {.callout-warning title="PENDIENTE"}
-Las tomas de tiempo del entrenamiento y de las cargas (observación del docente al TB2, issue #132): un
-consolidado en `reports/`, con su script, de lo ya medido y de lo que falte medir, y sus tablas y figuras
-generadas con `tablas.py`, cada cifra con su máquina, su fecha y su comando. Lo prepara la sesión del
-frontend en la rama `feature/tb2-metricas`.
+Falta `generado/graficos/entrenamiento_compose.png`: la dibuja `uv run tablas.py` (con matplotlib) desde
+`reports/metricas_tb2.json` y `reports/entrenamiento_compose.json`.
 :::
+::::
+
+**El cargador, por bloque y por workers.** La PC3 midió la carga completa del CSV por número de workers
+(@tbl-bench-cargador). Para el TB2 se repitió en Linux con el tamaño de bloque como segunda variable, y se puso al lado
+de la corrida de Windows de la PC3 (@tbl-cargador-bloques, @tbl-cargador-workers, @fig-cargador-speedup). Con 4
+workers, el bloque más rápido fue el de {{< meta cifras.metricas.carg_bloque_mejor_lx >}} MiB en Linux y el de
+{{< meta cifras.metricas.carg_bloque_mejor_wn >}} MiB en Windows. Con 12 workers, el speedup contra un worker fue de
+{{< meta cifras.metricas.carg_lx_speedup_12 >}} en la corrida de Linux del TB2,
+{{< meta cifras.metricas.carg_l1_speedup_12 >}} en la de la PC3 y {{< meta cifras.metricas.carg_wn_speedup_12 >}} en
+Windows, con {{< meta cifras.metricas.carg_wn_cpus >}} CPU lógicas. Son corridas de días y condiciones distintas (la
+carga de la máquina no se registró en las anteriores al TB2), así que cada serie se compara consigo misma: en las tres,
+el speedup queda por debajo del ideal.
+
+{{< include generado/tablas/cargador_bloques.md >}}
+
+{{< include generado/tablas/cargador_workers.md >}}
+
+![El speedup del cargador contra un worker, por número de workers, en las tres series, frente al ideal](generado/graficos/cargador_speedup.png){#fig-cargador-speedup width=15.5cm}
+
+:::: {si-falta="generado/graficos/cargador_speedup.png"}
+::: {.callout-warning title="PENDIENTE"}
+Falta `generado/graficos/cargador_speedup.png`: la dibuja `uv run tablas.py` (con matplotlib) desde
+`reports/metricas_tb2.json`.
+:::
+::::
 
 ### La respuesta a la pregunta de impacto social {#sec-impacto}
 

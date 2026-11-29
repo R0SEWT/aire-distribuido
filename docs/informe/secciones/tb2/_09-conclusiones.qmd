@@ -56,7 +56,10 @@ y en el mismo orden, y cada una cita la tabla, la figura, la prueba o la medici�
    una predicción por Caddy fue de {{< meta cifras.frontend.p99_caddy_max >}} ms, con
    {{< meta cifras.frontend.errores >}} errores (@tbl-latencia-tb2); desde una laptop en Lima contra el
    despliegue público, unos {{< meta cifras.latencia_tb2.remota_p50_salud >}} ms, casi todos de red. Las
-   tomas de tiempo del entrenamiento y de las cargas están en la @sec-metricas-tb2.
+   tomas de tiempo del entrenamiento y de las cargas, con su procedencia, están en la @sec-metricas-tb2: con
+   los nodos en contenedores de la misma laptop no hay aceleración por nodos, el tiempo crece con el tamaño del
+   gold y lo que no es ronda cuesta de {{< meta cifras.metricas.ent_fuera_min >}} a
+   {{< meta cifras.metricas.ent_fuera_max >}} ms (@tbl-entrenamiento-compose).
 
 5. **La pregunta de impacto tiene una respuesta, con sus límites a la vista.** El aire superó el ECA en
    el {{< meta cifras.impacto.pct_sobre_eca >}} de las horas-estación con media de 24 horas calculable,
