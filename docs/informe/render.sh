@@ -22,7 +22,9 @@
 #   4. quarto render informe.qmd (o informe-pc4.qmd, informe-tb2.qmd) -M codigo:<código> por cada integrante de `equipo`
 #   5. quarto render participacion.qmd (o participacion-pc4.qmd, participacion-tb2.qmd)
 #   6. w:updateFields en cada .docx: Word pregunta al abrir si actualiza los campos (el índice)
-#   7. indice.py: llena el índice con sus entradas y páginas (medidas con LibreOffice), para que no
+#   7. apaisado.py: las figuras marcadas con `::: apaisado` (el modelo de datos y la arquitectura del TB2)
+#      van en su propia página horizontal
+#   8. indice.py: llena el índice con sus entradas y páginas (medidas con LibreOffice), para que no
 #      salga vacío fuera de Word
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -84,9 +86,10 @@ for p in participacion participacion-pc4 participacion-tb2; do
     cp "_$p.md" "generado/local/_$p.md"
   fi
 done
-# El diagrama de entidades es apaisado (3500 × 2200): a lo ancho de la página sus campos no se leen. Se
-# pone girado, a página completa; la copia girada se arma aquí desde el PNG de docs/diagramas/, que no se
-# toca. Sin ImageMagick va sin girar, con un aviso.
+# El diagrama de entidades es apaisado (3500 × 2200): a lo ancho de la página sus campos no se leen. En el
+# informe de la PC4 va girado, a página completa; la copia girada se arma aquí desde el PNG de
+# docs/diagramas/, que no se toca. Sin ImageMagick va sin girar, con un aviso. (En el del TB2 va en una
+# página horizontal: `::: apaisado` y apaisado.py.)
 entidades=../diagramas/entidades.png
 if [ -f "$entidades" ]; then
   if command -v magick >/dev/null 2>&1; then
@@ -96,19 +99,6 @@ if [ -f "$entidades" ]; then
   else
     echo "aviso: sin ImageMagick (magick o convert): el diagrama de entidades va sin girar y se lee peor" >&2
     cp "$entidades" generado/local/entidades-girado.png
-  fi
-fi
-# La arquitectura del TB2 también es apaisada (3474 × 1422): va girada a página completa, como la de
-# entidades. La copia girada se arma desde ../diagramas/arquitectura-tb2.png, que no se toca.
-arquitectura=../diagramas/arquitectura-tb2.png
-if [ -f "$arquitectura" ]; then
-  if command -v magick >/dev/null 2>&1; then
-    magick "$arquitectura" -rotate -90 generado/local/arquitectura-girada.png
-  elif command -v convert >/dev/null 2>&1; then
-    convert "$arquitectura" -rotate -90 generado/local/arquitectura-girada.png
-  else
-    echo "aviso: sin ImageMagick (magick o convert): la arquitectura va sin girar y se lee peor" >&2
-    cp "$arquitectura" generado/local/arquitectura-girada.png
   fi
 fi
 # La captura de la pantalla del Clúster es la página entera (1425 × 2452): a lo ancho de la hoja no se
@@ -183,6 +173,7 @@ for c in "${codigos[@]}"; do
   quarto render "$fuente" -M "codigo:$c" --output "$nombre" --quiet
   mover "$nombre" || { echo "error: quarto no produjo $nombre" >&2; exit 1; }
   actualizar_campos "salida/$nombre"
+  python3 apaisado.py "salida/$nombre" >/dev/null
   informes+=("salida/$nombre")
 done
 # El índice con sus entradas y páginas, para que no salga vacío fuera de Word (el visor del Aula, LibreOffice,

@@ -7,7 +7,9 @@ web/public/datos/series.json y de docs/informe/salidas-tb2/, vía tablas.py. -->
 El enunciado pide para el Entregable 3 una «evaluación experimental (datos de prueba, evidencia de
 pruebas de funcionalidad, responde a preguntas que atiende el impacto social)», y para la API, que
 la respuesta en menos de 100 milisegundos se evidencie «en las pruebas dentro del informe final».
-Esta sección tiene las cuatro cosas, en ese orden.
+Esta sección tiene las cuatro cosas: los datos de prueba, las pruebas de funcionalidad, la latencia
+junto con las demás métricas de rendimiento del entrenamiento y de las cargas (@sec-metricas-tb2) y
+la respuesta a la pregunta de impacto.
 
 ### Datos de prueba {#sec-datos-prueba-tb2}
 
@@ -145,6 +147,15 @@ tuvieron su evento ({{< meta cifras.frontend.ws_sin_evento >}} sin evento), y el
 {{< include generado/tablas/salida_metricas_verificacion.md >}}
 
 {{< include generado/tablas/salida_latencia_remota.md >}}
+
+### Métricas de rendimiento {#sec-metricas-tb2}
+
+::: {.callout-warning title="PENDIENTE"}
+Las tomas de tiempo del entrenamiento y de las cargas (observación del docente al TB2, issue #132): un
+consolidado en `reports/`, con su script, de lo ya medido y de lo que falte medir, y sus tablas y figuras
+generadas con `tablas.py`, cada cifra con su máquina, su fecha y su comando. Lo prepara la sesión del
+frontend en la rama `feature/tb2-metricas`.
+:::
 
 ### La respuesta a la pregunta de impacto social {#sec-impacto}
 

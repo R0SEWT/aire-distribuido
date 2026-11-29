@@ -12,7 +12,7 @@ datos en MongoDB y Redis; y una interfaz web en React que muestre en tiempo real
 el entrenamiento y el clúster, y responda la pregunta de impacto social con datos reales; todo
 desplegado con Docker Compose.
 
-## Objetivos específicos del Entregable 3 (TB2)
+## Objetivos específicos del Entregable 3 (TB2) {#sec-objetivos-tb2}
 
 1. Desarrollar una interfaz web de una sola página, con un *framework* de componentes, que cubra los
    módulos del enunciado (ingreso, panel de usuario, resultados de la simulación y del

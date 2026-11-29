@@ -1,5 +1,5 @@
 --[[
-Filtro del informe (Quarto → docx). Hace siete cosas:
+Filtro del informe (Quarto → docx). Hace ocho cosas:
 
 1. Carátula según el código de alumno. `codigo` es el parámetro del render
    (`quarto render informe.qmd -M codigo:<código>`); se busca en `equipo` (generado/local/equipo.yml) y:
@@ -34,6 +34,12 @@ Filtro del informe (Quarto → docx). Hace siete cosas:
    con 0,19 cm de margen a cada lado (estilo «Table» de la plantilla), así que el ancho útil es
    16 − 0,38 cm. Una imagen de 16 cm se sale y LibreOffice la recorta por la derecha. Todo ancho en
    cm se limita a ANCHO_MAX_CM.
+8. Páginas horizontales. Un div `::: apaisado` (con una figura ancha adentro) va en su propia página
+   horizontal, en una sección de Word aparte. El filtro solo deja dos marcas (un párrafo mínimo con un
+   marcador `_apaisado_inicio_N` antes y otro `_apaisado_fin_N` después); apaisado.py, después del
+   render, les pone las propiedades de sección, copiadas de las del documento, para que el pie de página
+   y la numeración sigan iguales, y agranda la imagen al ancho de la hoja horizontal (Pandoc la deja en
+   el de la vertical).
 ]]
 
 local base = nil
@@ -138,7 +144,25 @@ local function Span(el)
   end
 end
 
+-- Marca de un extremo de una página horizontal: un párrafo mínimo con un marcador oculto que apaisado.py
+-- encuentra por su nombre. Los id de los marcadores empiezan lejos de los que pone Pandoc.
+local n_apaisado = 0
+local function marca_apaisado(extremo)
+  local id = 900000 + 2 * n_apaisado + (extremo == "fin" and 1 or 0)
+  return pandoc.RawBlock("openxml", string.format(
+    '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr>'
+      .. '<w:bookmarkStart w:id="%d" w:name="_apaisado_%s_%d"/><w:bookmarkEnd w:id="%d"/></w:p>',
+    id, extremo, n_apaisado, id))
+end
+
 local function Div(el)
+  if el.classes:includes("apaisado") then
+    n_apaisado = n_apaisado + 1
+    local bloques = pandoc.Blocks({ marca_apaisado("inicio") })
+    bloques:extend(el.content)
+    bloques:insert(marca_apaisado("fin"))
+    return bloques
+  end
   local ruta = el.attributes["si-falta"]
   if ruta then
     if existe(ruta) then
