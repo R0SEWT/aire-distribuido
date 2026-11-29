@@ -22,6 +22,12 @@ una medición y no lo cambia (docs/api/openapi.yaml). Por eso conviene correrlo 
 
 La clave del admin va en ADMIN_CLAVE (y el usuario en ADMIN_USUARIO, admin por omisión), no en la
 línea de comandos. Solo usa la biblioteca estándar. Sale con 1 si algún entrenamiento no terminó bien.
+
+Un entrenamiento que no termina bien no corta la medición. Si la API lo da por abortado (un nodo se
+desconectó, una ronda venció su plazo), su respuesta no trae ms_total, que la API omite a propósito: se
+registra con su estado, su error y las rondas que alcanzó. Si falla el pedido mismo (un 422, un nodo que no
+vuelve al pool, un plazo vencido), se registra con estado error_cliente y el motivo. En los dos casos se
+sigue con la corrida siguiente, el informe se escribe igual y el resumen dice cuántas fallaron y por qué.
 """
 
 import argparse
@@ -151,20 +157,22 @@ def resumir(corridas, lista_nodos):
     resumen = []
     for (nodos, replicas), cs in sorted(grupos.items(), key=lambda kv: (kv[0][1], kv[0][0])):
         ok = [c for c in cs if c["estado"] == "terminado"]
-        totales = [c["ms_total"] for c in ok]
+        # Un entrenamiento terminado siempre trae ms_total; se filtra igual, por si una respuesta no lo trae.
+        totales = [c["ms_total"] for c in ok if c["ms_total"] is not None]
         resumen.append({
             "nodos": nodos,
             "replicas": replicas,
             "filas": FILAS_GOLD * replicas,
             "repeticiones": len(cs),
             "terminadas": len(ok),
+            "fallidas": [{"id": c.get("id"), "estado": c["estado"], "error": c.get("error")} for c in cs if c["estado"] != "terminado"],
             "iteraciones": sorted({c["iteraciones"] for c in ok}),
             "ms_total_mediana": mediana(totales),
             "ms_total_min": min(totales) if totales else None,
             "ms_total_max": max(totales) if totales else None,
             "ms_rondas_mediana": mediana([c["ms_rondas_suma"] for c in ok]),
             "ms_ronda_p50_mediana": mediana([c["ms_ronda_p50"] for c in ok]),
-            "ms_fuera_de_rondas_mediana": mediana([c["ms_total"] - c["ms_rondas_suma"] for c in ok]),
+            "ms_fuera_de_rondas_mediana": mediana([c["ms_total"] - c["ms_rondas_suma"] for c in ok if c["ms_total"] is not None]),
             "dif_secuencial_max": max((c["dif_secuencial"] for c in ok), default=None),
             "carga_1min_max": max(max(c["carga_antes"][0], c["carga_despues"][0]) for c in cs),
         })
@@ -174,6 +182,46 @@ def resumir(corridas, lista_nodos):
         for campo, nombre in (("ms_total_mediana", "speedup_total"), ("ms_rondas_mediana", "speedup_rondas")):
             r[nombre] = (b[campo] / r[campo]) if b and b[campo] and r[campo] else None
     return resumen
+
+
+def cifra(valor, formato):
+    """Un número con su formato, o una raya si no hay: un entrenamiento abortado no trae ms_total."""
+    return "—" if valor is None else format(valor, formato)
+
+
+def linea_de_corrida(c):
+    linea = (f"rep {c['repeticion']} · {c['nodos']} nodo(s) · {c['replicas']:>3} réplicas · {c['estado']} · "
+             f"{cifra(c.get('iteraciones'), 'd')} it · ms_total {cifra(c.get('ms_total'), '.1f')} · "
+             f"rondas {cifra(c.get('ms_rondas_suma'), '.1f')} ms · carga {c['carga_antes'][0]}")
+    return linea if c["estado"] == "terminado" else f"{linea} · {c.get('error') or 'sin motivo'}"
+
+
+def linea_de_resumen(r):
+    linea = (f"{r['replicas']:>3} réplicas · {r['nodos']} nodo(s): ms_total mediana {cifra(r['ms_total_mediana'], '.1f')} "
+             f"(speedup {cifra(r['speedup_total'], '.2f')}×), rondas {cifra(r['ms_rondas_mediana'], '.1f')} ms "
+             f"(speedup {cifra(r['speedup_rondas'], '.2f')}×)")
+    fallidas = r.get("fallidas") or []
+    return linea if not fallidas else f"{linea} · {len(fallidas)} de {r['repeticiones']} sin terminar"
+
+
+def medir(api, lista_nodos, lista_replicas, repes, semilla, avisar=print):
+    """Corre todas las configuraciones, en orden intercalado. Una corrida que falla queda registrada y se sigue."""
+    corridas = []
+    for repeticion in range(1, repes + 1):
+        for replicas in lista_replicas:
+            for nodos in lista_nodos:
+                try:
+                    c = entrenar(api, nodos, replicas, semilla)
+                except (RuntimeError, OSError, KeyError, ValueError) as e:
+                    ahora = carga()
+                    c = {"id": None, "nodos": nodos, "replicas": replicas, "filas": FILAS_GOLD * replicas,
+                         "estado": "error_cliente", "error": f"{type(e).__name__}: {e}", "ms_total": None,
+                         "carga_antes": ahora, "carga_despues": ahora}
+                c["repeticion"] = repeticion
+                c["orden"] = len(corridas) + 1
+                corridas.append(c)
+                avisar(linea_de_corrida(c))
+    return corridas
 
 
 def enteros(valor):
@@ -217,17 +265,7 @@ def main():
     }
     print(f"{metadatos['maquina']} · {len(pool)} nodos en el pool · carga {metadatos['carga_al_empezar']}", flush=True)
 
-    corridas = []
-    for repeticion in range(1, args.repes + 1):
-        for replicas in args.replicas:
-            for nodos in args.nodos:
-                c = entrenar(api, nodos, replicas, args.semilla)
-                c["repeticion"] = repeticion
-                c["orden"] = len(corridas) + 1
-                corridas.append(c)
-                print(f"rep {repeticion} · {nodos} nodo(s) · {replicas:>3} réplicas · {c['estado']} · "
-                      f"{c['iteraciones']} it · ms_total {c['ms_total']:.1f} · rondas {c['ms_rondas_suma']:.1f} ms · "
-                      f"carga {c['carga_antes'][0]}", flush=True)
+    corridas = medir(api, args.nodos, args.replicas, args.repes, args.semilla, lambda linea: print(linea, flush=True))
 
     informe = {
         "metadatos": {**metadatos, "carga_al_terminar": carga()},
@@ -249,9 +287,7 @@ def main():
     args.salida.write_text(json.dumps(informe, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"informe: {args.salida}")
     for r in informe["resumen"]:
-        print(f"{r['replicas']:>3} réplicas · {r['nodos']} nodo(s): ms_total mediana {r['ms_total_mediana']:.1f} "
-              f"(speedup {r['speedup_total']:.2f}×), rondas {r['ms_rondas_mediana']:.1f} ms "
-              f"(speedup {r['speedup_rondas']:.2f}×)")
+        print(linea_de_resumen(r))
     sys.exit(0 if all(c["estado"] == "terminado" for c in corridas) else 1)
 
 
