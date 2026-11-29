@@ -1,0 +1,1981 @@
+{
+  "metadatos": {
+    "generador": "scripts/metricas_tb2.py",
+    "nota": "Junta los informes de medición del repositorio sin medir nada. Las cifras se copian o se calculan de cada fuente; su SHA-256 dice de qué versión salieron. procedencia.no_registrado lista lo que la fuente no guardó (en las mediciones anteriores al TB2, la carga de la máquina).",
+    "maquinas": "rosewt-lenovo es la laptop de desarrollo (14 CPU lógicas); H45-0xx, los PC del laboratorio. Los nombres de máquina se registran normalizados (scripts/maquina.py)."
+  },
+  "mediciones": [
+    {
+      "id": "cargador_linux_workers",
+      "que": "Carga completa del CSV de OEFA (bronze → silver y gold) por número de workers, bloques de 64 MiB",
+      "fuente": {
+        "archivo": "reports/benchmark_cargador.json",
+        "sha256": "442abed139fe952588d7a7eccd7623a4df9893070f8fed8002ccf373122909d7"
+      },
+      "procedencia": {
+        "maquina": "rosewt-lenovo",
+        "fecha": "2026-11-01T23:56:22.680357814-05:00",
+        "commit": "6fb3b002c868d7516ae8fc3fa4d852a9edf56117",
+        "comando": "cmd/cargar -entrada data/bronze/1a_Vigilancia y Seguimiento ambiental en la calidad del aire.csv -workers 1,2,4,8,12 -bench 10",
+        "repeticiones": 10,
+        "carga": null,
+        "plataforma": "linux/amd64",
+        "cpus_logicas": 14,
+        "arbol_sucio": false,
+        "comando_reconstruido": true,
+        "no_registrado": [
+          "carga"
+        ]
+      },
+      "cifras": {
+        "bytes": 1317949839,
+        "filas_largas": 2883877,
+        "filas_anchas": 236001,
+        "bloque_mib": 64,
+        "salidas_identicas_para_todo_w": true,
+        "por_workers": [
+          {
+            "workers": 1,
+            "mediana_s": 6.683,
+            "speedup": 1,
+            "filas_largas_por_s": 431525
+          },
+          {
+            "workers": 2,
+            "mediana_s": 3.6779,
+            "speedup": 1.817,
+            "filas_largas_por_s": 784111
+          },
+          {
+            "workers": 4,
+            "mediana_s": 2.3552,
+            "speedup": 2.838,
+            "filas_largas_por_s": 1224492
+          },
+          {
+            "workers": 8,
+            "mediana_s": 1.5853,
+            "speedup": 4.216,
+            "filas_largas_por_s": 1819152
+          },
+          {
+            "workers": 12,
+            "mediana_s": 1.3493,
+            "speedup": 4.953,
+            "filas_largas_por_s": 2137238
+          }
+        ]
+      }
+    },
+    {
+      "id": "cargador_linux_bloques_y_workers",
+      "que": "Carga completa por tamaño de bloque (16, 64 y 128 MiB con 1 y 4 workers) y por workers con 64 MiB, en Linux",
+      "fuente": {
+        "archivo": "reports/benchmark_cargador_linux.json",
+        "sha256": "2afab4d54586cfef8829134116feefa5b52f22367a82b29459a9051edf172e65"
+      },
+      "procedencia": {
+        "maquina": "rosewt-lenovo",
+        "fecha": "2026-11-28T20:11:37.283447-05:00",
+        "commit": "832bb872da228320bfe7170c82a72361f915dc20",
+        "comando": "/usr/bin/python3 scripts/benchmark-bloques.py /tmp/claude-1000/-home-rody-Code-personal-aire-distribuido--claude-worktrees-tb2-frontend-3b2d05/6dfdb305-1b23-450f-a83d-5eb86d2385f2/scratchpad/cargar /home/rody/Code/personal/aire-distribuido/data/bronze/1a_Vigilancia y Seguimiento ambiental en la calidad del aire.csv /tmp/claude-1000/-home-rody-Code-personal-aire-distribuido--claude-worktrees-tb2-frontend-3b2d05/6dfdb305-1b23-450f-a83d-5eb86d2385f2/scratchpad/bench-cargador/bloques --tamanos 16,64,128 && /tmp/claude-1000/-home-rody-Code-personal-aire-distribuido--claude-worktrees-tb2-frontend-3b2d05/6dfdb305-1b23-450f-a83d-5eb86d2385f2/scratchpad/cargar -entrada /home/rody/Code/personal/aire-distribuido/data/bronze/1a_Vigilancia y Seguimiento ambiental en la calidad del aire.csv -bloque 64MB -workers 1,2,4,8,12 -bench 10 -silver /tmp/claude-1000/-home-rody-Code-personal-aire-distribuido--claude-worktrees-tb2-frontend-3b2d05/6dfdb305-1b23-450f-a83d-5eb86d2385f2/scratchpad/bench-cargador/workers-64MiB/silver.csv -gold /tmp/claude-1000/-home-rody-Code-personal-aire-distribuido--claude-worktrees-tb2-frontend-3b2d05/6dfdb305-1b23-450f-a83d-5eb86d2385f2/scratchpad/bench-cargador/workers-64MiB/gold.csv -reports /tmp/claude-1000/-home-rody-Code-personal-aire-distribuido--claude-worktrees-tb2-frontend-3b2d05/6dfdb305-1b23-450f-a83d-5eb86d2385f2/scratchpad/bench-cargador/workers-64MiB",
+        "repeticiones": 10,
+        "carga": {
+          "antes": [
+            2.14,
+            3.74,
+            2.84
+          ],
+          "despues": [
+            6.21,
+            4.55,
+            3.34
+          ]
+        },
+        "plataforma": "linux/x86_64",
+        "cpus_logicas": 14,
+        "arbol_sucio": true
+      },
+      "cifras": {
+        "bytes": 1317949839,
+        "filas_largas": 2883877,
+        "por_bloque": [
+          {
+            "bloque_mib": 16,
+            "bloques": 79,
+            "mediana_s_1_worker": 3.2583,
+            "mediana_s_4_workers": 1.2373,
+            "speedup_4_workers": 2.633
+          },
+          {
+            "bloque_mib": 64,
+            "bloques": 20,
+            "mediana_s_1_worker": 3.9004,
+            "mediana_s_4_workers": 1.5249,
+            "speedup_4_workers": 2.558
+          },
+          {
+            "bloque_mib": 128,
+            "bloques": 10,
+            "mediana_s_1_worker": 3.8966,
+            "mediana_s_4_workers": 1.7387,
+            "speedup_4_workers": 2.241
+          }
+        ],
+        "por_workers_con_64_mib": [
+          {
+            "workers": 1,
+            "mediana_s": 4.0527,
+            "speedup": 1,
+            "filas_largas_por_s": 711601
+          },
+          {
+            "workers": 2,
+            "mediana_s": 2.3875,
+            "speedup": 1.697,
+            "filas_largas_por_s": 1207911
+          },
+          {
+            "workers": 4,
+            "mediana_s": 1.5914,
+            "speedup": 2.547,
+            "filas_largas_por_s": 1812121
+          },
+          {
+            "workers": 8,
+            "mediana_s": 1.2634,
+            "speedup": 3.208,
+            "filas_largas_por_s": 2282571
+          },
+          {
+            "workers": 12,
+            "mediana_s": 1.215,
+            "speedup": 3.336,
+            "filas_largas_por_s": 2373555
+          }
+        ]
+      }
+    },
+    {
+      "id": "cargador_windows_bloques_y_workers",
+      "que": "Carga completa por tamaño de bloque y por workers, en Windows",
+      "fuente": {
+        "archivo": "reports/benchmark_cargador_windows.json",
+        "sha256": "12b54adc85696aea67f0d0c9e6d94bb6982e3ef17686604bd433fcdb4cd7022b"
+      },
+      "procedencia": {
+        "maquina": null,
+        "fecha": "2026-11-07T18:34:24-05:00",
+        "commit": "f49e4ca1d1cf7dca5514af2fd51226e5cc74269d",
+        "comando": "scripts/benchmark-bloques.py <cargador> <entrada> <salida> && cmd/cargar -bloque 64MB -workers 1,2,4,8,12 -bench 10",
+        "repeticiones": 10,
+        "carga": null,
+        "plataforma": "windows/amd64",
+        "cpus_logicas": 32,
+        "comando_reconstruido": true,
+        "no_registrado": [
+          "maquina",
+          "carga"
+        ]
+      },
+      "cifras": {
+        "bytes": 1317949839,
+        "filas_largas": 2883877,
+        "por_bloque": [
+          {
+            "bloque_mib": 16,
+            "bloques": 79,
+            "mediana_s_1_worker": 4.0869,
+            "mediana_s_4_workers": 1.0953,
+            "speedup_4_workers": 3.731
+          },
+          {
+            "bloque_mib": 64,
+            "bloques": 20,
+            "mediana_s_1_worker": 4.2627,
+            "mediana_s_4_workers": 1.1973,
+            "speedup_4_workers": 3.56
+          },
+          {
+            "bloque_mib": 128,
+            "bloques": 10,
+            "mediana_s_1_worker": 4.1468,
+            "mediana_s_4_workers": 1.3188,
+            "speedup_4_workers": 3.144
+          }
+        ],
+        "por_workers_con_64_mib": [
+          {
+            "workers": 1,
+            "mediana_s": 4.2591,
+            "speedup": 1,
+            "filas_largas_por_s": 677103
+          },
+          {
+            "workers": 2,
+            "mediana_s": 2.065,
+            "speedup": 2.063,
+            "filas_largas_por_s": 1396561
+          },
+          {
+            "workers": 4,
+            "mediana_s": 1.1593,
+            "speedup": 3.674,
+            "filas_largas_por_s": 2487498
+          },
+          {
+            "workers": 8,
+            "mediana_s": 0.7948,
+            "speedup": 5.359,
+            "filas_largas_por_s": 3628362
+          },
+          {
+            "workers": 12,
+            "mediana_s": 0.7941,
+            "speedup": 5.363,
+            "filas_largas_por_s": 3631456
+          }
+        ]
+      }
+    },
+    {
+      "id": "kmeans_paralelo",
+      "que": "K-Means de Lloyd con un worker pool por chunks sobre el gold: tiempo total y por iteración, speedup por workers y chunk",
+      "fuente": {
+        "archivo": "reports/benchmark_kmeans.json",
+        "sha256": "db5459d22ddff27a455cb876d07952dd2eec87bd3641603d467e51f9cb24ea7f"
+      },
+      "procedencia": {
+        "maquina": "rosewt-lenovo",
+        "fecha": "2026-11-01T23:59:20.199041455-05:00",
+        "commit": "6fb3b002c868d7516ae8fc3fa4d852a9edf56117",
+        "comando": "cmd/benchmark -workers 1,2,4,8,12 -chunk 1000,10000 -repes 5",
+        "repeticiones": 5,
+        "carga": null,
+        "cpus_logicas": 14,
+        "arbol_sucio": true,
+        "comando_reconstruido": true,
+        "no_registrado": [
+          "carga"
+        ]
+      },
+      "cifras": {
+        "filas": 65873,
+        "determinismo": [
+          {
+            "experimento": "convergencia",
+            "chunk": 1000,
+            "identico_bit_a_bit_para_todo_w": true
+          },
+          {
+            "experimento": "convergencia",
+            "chunk": 10000,
+            "identico_bit_a_bit_para_todo_w": true
+          },
+          {
+            "experimento": "fijas",
+            "chunk": 1000,
+            "identico_bit_a_bit_para_todo_w": true
+          },
+          {
+            "experimento": "fijas",
+            "chunk": 10000,
+            "identico_bit_a_bit_para_todo_w": true
+          }
+        ],
+        "resumen": [
+          {
+            "experimento": "convergencia",
+            "modo": "seq",
+            "workers": null,
+            "chunk": null,
+            "iteraciones": 44,
+            "mediana_ms": 91.489,
+            "mediana_ms_por_iteracion": 2.0331,
+            "speedup_medianas": null,
+            "speedup_ic95": null
+          },
+          {
+            "experimento": "convergencia",
+            "modo": "conc",
+            "workers": 1,
+            "chunk": 1000,
+            "iteraciones": 44,
+            "mediana_ms": 92.321,
+            "mediana_ms_por_iteracion": 2.0516,
+            "speedup_medianas": 0.991,
+            "speedup_ic95": [
+              0.853,
+              1.224
+            ]
+          },
+          {
+            "experimento": "convergencia",
+            "modo": "conc",
+            "workers": 2,
+            "chunk": 1000,
+            "iteraciones": 44,
+            "mediana_ms": 70.573,
+            "mediana_ms_por_iteracion": 1.5683,
+            "speedup_medianas": 1.296,
+            "speedup_ic95": [
+              1.224,
+              1.711
+            ]
+          },
+          {
+            "experimento": "convergencia",
+            "modo": "conc",
+            "workers": 4,
+            "chunk": 1000,
+            "iteraciones": 44,
+            "mediana_ms": 40.143,
+            "mediana_ms_por_iteracion": 0.8921,
+            "speedup_medianas": 2.279,
+            "speedup_ic95": [
+              2.213,
+              3.048
+            ]
+          },
+          {
+            "experimento": "convergencia",
+            "modo": "conc",
+            "workers": 8,
+            "chunk": 1000,
+            "iteraciones": 44,
+            "mediana_ms": 32.502,
+            "mediana_ms_por_iteracion": 0.7223,
+            "speedup_medianas": 2.815,
+            "speedup_ic95": [
+              2.753,
+              3.801
+            ]
+          },
+          {
+            "experimento": "convergencia",
+            "modo": "conc",
+            "workers": 12,
+            "chunk": 1000,
+            "iteraciones": 44,
+            "mediana_ms": 24.786,
+            "mediana_ms_por_iteracion": 0.5508,
+            "speedup_medianas": 3.691,
+            "speedup_ic95": [
+              3.279,
+              4.597
+            ]
+          },
+          {
+            "experimento": "convergencia",
+            "modo": "conc",
+            "workers": 1,
+            "chunk": 10000,
+            "iteraciones": 44,
+            "mediana_ms": 105.821,
+            "mediana_ms_por_iteracion": 2.3516,
+            "speedup_medianas": 0.865,
+            "speedup_ic95": [
+              0.752,
+              1.133
+            ]
+          },
+          {
+            "experimento": "convergencia",
+            "modo": "conc",
+            "workers": 2,
+            "chunk": 10000,
+            "iteraciones": 44,
+            "mediana_ms": 68.48,
+            "mediana_ms_por_iteracion": 1.5218,
+            "speedup_medianas": 1.336,
+            "speedup_ic95": [
+              1.261,
+              1.766
+            ]
+          },
+          {
+            "experimento": "convergencia",
+            "modo": "conc",
+            "workers": 4,
+            "chunk": 10000,
+            "iteraciones": 44,
+            "mediana_ms": 45.744,
+            "mediana_ms_por_iteracion": 1.0165,
+            "speedup_medianas": 2.0,
+            "speedup_ic95": [
+              1.749,
+              2.538
+            ]
+          },
+          {
+            "experimento": "convergencia",
+            "modo": "conc",
+            "workers": 8,
+            "chunk": 10000,
+            "iteraciones": 44,
+            "mediana_ms": 41.903,
+            "mediana_ms_por_iteracion": 0.9312,
+            "speedup_medianas": 2.183,
+            "speedup_ic95": [
+              2.11,
+              2.871
+            ]
+          },
+          {
+            "experimento": "convergencia",
+            "modo": "conc",
+            "workers": 12,
+            "chunk": 10000,
+            "iteraciones": 44,
+            "mediana_ms": 36.405,
+            "mediana_ms_por_iteracion": 0.809,
+            "speedup_medianas": 2.513,
+            "speedup_ic95": [
+              1.672,
+              3.01
+            ]
+          },
+          {
+            "experimento": "fijas",
+            "modo": "seq",
+            "workers": null,
+            "chunk": null,
+            "iteraciones": 10,
+            "mediana_ms": 37.896,
+            "mediana_ms_por_iteracion": 3.4451,
+            "speedup_medianas": null,
+            "speedup_ic95": null
+          },
+          {
+            "experimento": "fijas",
+            "modo": "conc",
+            "workers": 1,
+            "chunk": 1000,
+            "iteraciones": 10,
+            "mediana_ms": 31.174,
+            "mediana_ms_por_iteracion": 2.834,
+            "speedup_medianas": 1.216,
+            "speedup_ic95": [
+              0.869,
+              1.489
+            ]
+          },
+          {
+            "experimento": "fijas",
+            "modo": "conc",
+            "workers": 2,
+            "chunk": 1000,
+            "iteraciones": 10,
+            "mediana_ms": 18.569,
+            "mediana_ms_por_iteracion": 1.6881,
+            "speedup_medianas": 2.041,
+            "speedup_ic95": [
+              1.46,
+              2.385
+            ]
+          },
+          {
+            "experimento": "fijas",
+            "modo": "conc",
+            "workers": 4,
+            "chunk": 1000,
+            "iteraciones": 10,
+            "mediana_ms": 10.631,
+            "mediana_ms_por_iteracion": 0.9665,
+            "speedup_medianas": 3.564,
+            "speedup_ic95": [
+              2.664,
+              4.164
+            ]
+          },
+          {
+            "experimento": "fijas",
+            "modo": "conc",
+            "workers": 8,
+            "chunk": 1000,
+            "iteraciones": 10,
+            "mediana_ms": 8.012,
+            "mediana_ms_por_iteracion": 0.7283,
+            "speedup_medianas": 4.73,
+            "speedup_ic95": [
+              3.364,
+              5.055
+            ]
+          },
+          {
+            "experimento": "fijas",
+            "modo": "conc",
+            "workers": 12,
+            "chunk": 1000,
+            "iteraciones": 10,
+            "mediana_ms": 7.839,
+            "mediana_ms_por_iteracion": 0.7126,
+            "speedup_medianas": 4.835,
+            "speedup_ic95": [
+              3.638,
+              5.529
+            ]
+          },
+          {
+            "experimento": "fijas",
+            "modo": "conc",
+            "workers": 1,
+            "chunk": 10000,
+            "iteraciones": 10,
+            "mediana_ms": 20.992,
+            "mediana_ms_por_iteracion": 1.9083,
+            "speedup_medianas": 1.805,
+            "speedup_ic95": [
+              1.04,
+              1.882
+            ]
+          },
+          {
+            "experimento": "fijas",
+            "modo": "conc",
+            "workers": 2,
+            "chunk": 10000,
+            "iteraciones": 10,
+            "mediana_ms": 20.148,
+            "mediana_ms_por_iteracion": 1.8316,
+            "speedup_medianas": 1.881,
+            "speedup_ic95": [
+              1.401,
+              2.069
+            ]
+          },
+          {
+            "experimento": "fijas",
+            "modo": "conc",
+            "workers": 4,
+            "chunk": 10000,
+            "iteraciones": 10,
+            "mediana_ms": 13.834,
+            "mediana_ms_por_iteracion": 1.2577,
+            "speedup_medianas": 2.739,
+            "speedup_ic95": [
+              2.016,
+              3.176
+            ]
+          },
+          {
+            "experimento": "fijas",
+            "modo": "conc",
+            "workers": 8,
+            "chunk": 10000,
+            "iteraciones": 10,
+            "mediana_ms": 12.13,
+            "mediana_ms_por_iteracion": 1.1027,
+            "speedup_medianas": 3.124,
+            "speedup_ic95": [
+              2.317,
+              3.433
+            ]
+          },
+          {
+            "experimento": "fijas",
+            "modo": "conc",
+            "workers": 12,
+            "chunk": 10000,
+            "iteraciones": 10,
+            "mediana_ms": 11.833,
+            "mediana_ms_por_iteracion": 1.0757,
+            "speedup_medianas": 3.203,
+            "speedup_ic95": [
+              2.281,
+              3.429
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "kmeans_distribuido_local",
+      "que": "K-Means distribuido con cmd/distribuido y nodos locales (procesos en la misma máquina): una corrida por configuración",
+      "fuente": [
+        {
+          "archivo": "reports/kmeans_distribuido_local_1.json",
+          "sha256": "535c7ec110dbed23d5c6eff0c70e48e33bd9807fed5bb57a3c65154d8a4314f3"
+        },
+        {
+          "archivo": "reports/kmeans_distribuido_local_2.json",
+          "sha256": "bafe81c3525051cd2407c74ab6fce21d09d67d5f8970723865320cc0dc9bf335"
+        },
+        {
+          "archivo": "reports/kmeans_distribuido_local_3.json",
+          "sha256": "3eb7049cb612323c7c498488c0ea91498a357373f75c32a7466f77e51c0d5e28"
+        },
+        {
+          "archivo": "reports/kmeans_distribuido_local_4.json",
+          "sha256": "db068bb8b247a9952f81d713017cb578fe3a83557ba9b439947aea87d70815e0"
+        },
+        {
+          "archivo": "reports/kmeans_distribuido_local_4_r10.json",
+          "sha256": "f213a252620afb1d835a56d06f39bc620129f4c3025999fdbee5240f46c1ea09"
+        }
+      ],
+      "procedencia": {
+        "maquina": "rosewt-lenovo",
+        "fecha": "2026-11-20T13:01:53.360584442-05:00",
+        "commit": "c69dae40740fe823e598d1486633baa13c7415bd",
+        "comando": "cmd/distribuido -nodos N [-replicas R] con N procesos de cmd/nodo",
+        "repeticiones": 1,
+        "carga": null,
+        "cpus_logicas": 14,
+        "arbol_sucio": true,
+        "comando_reconstruido": true,
+        "no_registrado": [
+          "carga"
+        ]
+      },
+      "cifras": {
+        "corridas": [
+          {
+            "nodos": 1,
+            "replicas": 1,
+            "filas": 65873,
+            "iteraciones": 44,
+            "paro": "tolerancia",
+            "ms_total": 62.969,
+            "ms_carga": 30.5,
+            "ms_rondas": 31.649,
+            "ms_ronda_p50": 0.7103,
+            "ms_ronda_p95": 0.8803,
+            "dif_max_centroides_con_el_secuencial": 0
+          },
+          {
+            "nodos": 2,
+            "replicas": 1,
+            "filas": 65873,
+            "iteraciones": 44,
+            "paro": "tolerancia",
+            "ms_total": 49.306,
+            "ms_carga": 31.096,
+            "ms_rondas": 17.65,
+            "ms_ronda_p50": 0.3843,
+            "ms_ronda_p95": 0.5173,
+            "dif_max_centroides_con_el_secuencial": 4.440892098500626e-16
+          },
+          {
+            "nodos": 3,
+            "replicas": 1,
+            "filas": 65873,
+            "iteraciones": 44,
+            "paro": "tolerancia",
+            "ms_total": 47.797,
+            "ms_carga": 33.866,
+            "ms_rondas": 13.478,
+            "ms_ronda_p50": 0.2932,
+            "ms_ronda_p95": 0.4182,
+            "dif_max_centroides_con_el_secuencial": 8.881784197001252e-16
+          },
+          {
+            "nodos": 4,
+            "replicas": 1,
+            "filas": 65873,
+            "iteraciones": 44,
+            "paro": "tolerancia",
+            "ms_total": 48.677,
+            "ms_carga": 34.336,
+            "ms_rondas": 13.885,
+            "ms_ronda_p50": 0.276,
+            "ms_ronda_p95": 0.4077,
+            "dif_max_centroides_con_el_secuencial": 1.3322676295501878e-15
+          },
+          {
+            "nodos": 4,
+            "replicas": 10,
+            "filas": 658730,
+            "iteraciones": 44,
+            "paro": "tolerancia",
+            "ms_total": 136.557,
+            "ms_carga": 38.662,
+            "ms_rondas": 95.636,
+            "ms_ronda_p50": 2.0547,
+            "ms_ronda_p95": 2.9668,
+            "dif_max_centroides_con_el_secuencial": 8.881784197001252e-16
+          }
+        ]
+      }
+    },
+    {
+      "id": "entrenamiento_compose",
+      "interpretacion": "Los nodos son contenedores en la misma máquina (14 CPU lógicas) y cada uno usa 14 workers: sumar nodos no suma CPU, solo reparto y barrera. Por eso no se espera speedup con más nodos; lo que se ve es el costo del protocolo y cuánto crece el tiempo con el tamaño (réplicas). El entrenamiento con nodos en máquinas distintas no está medido en estos informes; barrera_laboratorio da la latencia de la barrera con 3 y 4 PC del laboratorio.",
+      "que": "Entrenamiento distribuido por la API real del Compose (coordinador en la API, nodos en contenedores): ms_total leído de MongoDB, por nodos y réplicas, con repeticiones",
+      "fuente": {
+        "archivo": "reports/entrenamiento_compose.json",
+        "sha256": "805be0362b1c82afe620a5897fb67153153a291f88ac639307ea72801a4bb9e6"
+      },
+      "procedencia": {
+        "maquina": "rosewt-lenovo",
+        "fecha": "2026-11-28T20:00:30.805937-05:00",
+        "commit": "832bb872da228320bfe7170c82a72361f915dc20",
+        "comando": "python3 scripts/medir_entrenamiento.py --api http://localhost:8080 --nodos 1,2,3 --replicas 1,10,50 --repes 5 --salida reports/entrenamiento_compose.json",
+        "repeticiones": 5,
+        "carga": {
+          "al_empezar": [
+            2.94,
+            4.5,
+            2.71
+          ],
+          "al_terminar": [
+            3.2,
+            4.19,
+            2.74
+          ],
+          "max_1min_durante": 3.5,
+          "por_corrida": "carga_antes y carga_despues de cada corrida, en la fuente"
+        },
+        "cpus_logicas": 14,
+        "arbol_sucio": true,
+        "pool": [
+          {
+            "nombre": "7ade85a1b4f0-1",
+            "workers": 14
+          },
+          {
+            "nombre": "995f10c691c5-1",
+            "workers": 14
+          },
+          {
+            "nombre": "dafca2a5ebb3-1",
+            "workers": 14
+          }
+        ]
+      },
+      "cifras": {
+        "medicion": "ms_total, iteraciones, paro, dif_secuencial y las rondas salen de GET /api/entrenamientos/{id}, que la API lee de MongoDB; ms_total lo mide la API desde que reparte el trabajo hasta que termina. ms_rondas_suma es la suma de ms_ronda (la barrera de cada iteración: cómputo de los nodos más red); ms_fuera_de_rondas = ms_total − ms_rondas_suma (carga del gold en los nodos, fusión y cierre). speedup_* es el cociente de medianas contra el menor número de nodos con las mismas réplicas. La API, los nodos, MongoDB, Redis y este script corren en la misma máquina.",
+        "resumen": [
+          {
+            "nodos": 1,
+            "replicas": 1,
+            "filas": 65873,
+            "repeticiones": 5,
+            "terminadas": 5,
+            "iteraciones": [
+              44
+            ],
+            "ms_total_mediana": 49.860773,
+            "ms_total_min": 42.680447,
+            "ms_total_max": 54.561097,
+            "ms_rondas_mediana": 15.273833,
+            "ms_ronda_p50_mediana": 0.2943,
+            "ms_fuera_de_rondas_mediana": 34.58694,
+            "dif_secuencial_max": 7.549516567451064e-15,
+            "carga_1min_max": 3.46,
+            "speedup_total": 1.0,
+            "speedup_rondas": 1.0
+          },
+          {
+            "nodos": 2,
+            "replicas": 1,
+            "filas": 65873,
+            "repeticiones": 5,
+            "terminadas": 5,
+            "iteraciones": [
+              44
+            ],
+            "ms_total_mediana": 55.238532,
+            "ms_total_min": 51.082764,
+            "ms_total_max": 58.518526,
+            "ms_rondas_mediana": 18.933566,
+            "ms_ronda_p50_mediana": 0.359925,
+            "ms_fuera_de_rondas_mediana": 36.945428,
+            "dif_secuencial_max": 7.66053886991358e-15,
+            "carga_1min_max": 3.46,
+            "speedup_total": 0.9026447878810393,
+            "speedup_rondas": 0.806706618288388
+          },
+          {
+            "nodos": 3,
+            "replicas": 1,
+            "filas": 65873,
+            "repeticiones": 5,
+            "terminadas": 5,
+            "iteraciones": [
+              44
+            ],
+            "ms_total_mediana": 60.446629,
+            "ms_total_min": 53.104496,
+            "ms_total_max": 67.352766,
+            "ms_rondas_mediana": 19.507602,
+            "ms_ronda_p50_mediana": 0.386985,
+            "ms_fuera_de_rondas_mediana": 39.850474000000006,
+            "dif_secuencial_max": 7.549516567451064e-15,
+            "carga_1min_max": 3.34,
+            "speedup_total": 0.8248726823128548,
+            "speedup_rondas": 0.7829682500186338
+          },
+          {
+            "nodos": 1,
+            "replicas": 10,
+            "filas": 658730,
+            "repeticiones": 5,
+            "terminadas": 5,
+            "iteraciones": [
+              44
+            ],
+            "ms_total_mediana": 125.081924,
+            "ms_total_min": 112.522901,
+            "ms_total_max": 137.664354,
+            "ms_rondas_mediana": 76.689248,
+            "ms_ronda_p50_mediana": 1.686191,
+            "ms_fuera_de_rondas_mediana": 42.38810000000001,
+            "dif_secuencial_max": 7.882583474838611e-15,
+            "carga_1min_max": 3.34,
+            "speedup_total": 1.0,
+            "speedup_rondas": 1.0
+          },
+          {
+            "nodos": 2,
+            "replicas": 10,
+            "filas": 658730,
+            "repeticiones": 5,
+            "terminadas": 5,
+            "iteraciones": [
+              44
+            ],
+            "ms_total_mediana": 123.020004,
+            "ms_total_min": 118.776935,
+            "ms_total_max": 147.620773,
+            "ms_rondas_mediana": 82.150469,
+            "ms_ronda_p50_mediana": 1.711956,
+            "ms_fuera_de_rondas_mediana": 40.869535,
+            "dif_secuencial_max": 7.66053886991358e-15,
+            "carga_1min_max": 3.34,
+            "speedup_total": 1.0167608513490212,
+            "speedup_rondas": 0.9335217307158649
+          },
+          {
+            "nodos": 3,
+            "replicas": 10,
+            "filas": 658730,
+            "repeticiones": 5,
+            "terminadas": 5,
+            "iteraciones": [
+              44
+            ],
+            "ms_total_mediana": 133.098696,
+            "ms_total_min": 121.422871,
+            "ms_total_max": 317.154661,
+            "ms_rondas_mediana": 89.066902,
+            "ms_ronda_p50_mediana": 1.886903,
+            "ms_fuera_de_rondas_mediana": 42.997856999999996,
+            "dif_secuencial_max": 7.66053886991358e-15,
+            "carga_1min_max": 3.5,
+            "speedup_total": 0.9397682153099381,
+            "speedup_rondas": 0.861029701021823
+          },
+          {
+            "nodos": 1,
+            "replicas": 50,
+            "filas": 3293650,
+            "repeticiones": 5,
+            "terminadas": 5,
+            "iteraciones": [
+              44
+            ],
+            "ms_total_mediana": 404.958066,
+            "ms_total_min": 378.300278,
+            "ms_total_max": 458.128664,
+            "ms_rondas_mediana": 335.787003,
+            "ms_ronda_p50_mediana": 7.427243,
+            "ms_fuera_de_rondas_mediana": 66.06741899999997,
+            "dif_secuencial_max": 1.4210854715202004e-14,
+            "carga_1min_max": 3.5,
+            "speedup_total": 1.0,
+            "speedup_rondas": 1.0
+          },
+          {
+            "nodos": 2,
+            "replicas": 50,
+            "filas": 3293650,
+            "repeticiones": 5,
+            "terminadas": 5,
+            "iteraciones": [
+              44
+            ],
+            "ms_total_mediana": 382.667193,
+            "ms_total_min": 363.143404,
+            "ms_total_max": 631.980194,
+            "ms_rondas_mediana": 326.692985,
+            "ms_ronda_p50_mediana": 7.344675,
+            "ms_fuera_de_rondas_mediana": 57.01671299999998,
+            "dif_secuencial_max": 6.938893903907228e-15,
+            "carga_1min_max": 3.5,
+            "speedup_total": 1.0582513301577958,
+            "speedup_rondas": 1.027836587920613
+          },
+          {
+            "nodos": 3,
+            "replicas": 50,
+            "filas": 3293650,
+            "repeticiones": 5,
+            "terminadas": 5,
+            "iteraciones": [
+              44
+            ],
+            "ms_total_mediana": 413.48899,
+            "ms_total_min": 375.06139,
+            "ms_total_max": 504.570585,
+            "ms_rondas_mediana": 356.190705,
+            "ms_ronda_p50_mediana": 7.856027,
+            "ms_fuera_de_rondas_mediana": 57.29828500000002,
+            "dif_secuencial_max": 7.771561172376096e-15,
+            "carga_1min_max": 3.46,
+            "speedup_total": 0.9793684373554904,
+            "speedup_rondas": 0.9427169162092538
+          }
+        ],
+        "terminadas": 45,
+        "corridas": 45
+      }
+    },
+    {
+      "id": "barrera_laboratorio",
+      "que": "Barrera de red del protocolo del clúster con 3 y 4 PC físicos del laboratorio (cmd/smoke): latido de cada nodo",
+      "fuente": [
+        {
+          "archivo": "reports/smoke_lab_3.json",
+          "sha256": "8c2881c21205adb12938f18519f4c207db324fc2283cf37fcb67322e1d0a1e9f"
+        },
+        {
+          "archivo": "reports/smoke_lab_4.json",
+          "sha256": "23c5100bee8d416b031811c2a7872567231ef239dbe03523e57bd8ef0fdad414"
+        }
+      ],
+      "procedencia": {
+        "maquina": "PC del laboratorio (ver cifras.corridas[].maquinas)",
+        "fecha": "2026-11-14T15:07:43-05:00",
+        "commit": null,
+        "comando": "cmd/smoke con 200 rondas",
+        "repeticiones": 200,
+        "carga": null,
+        "comando_reconstruido": true,
+        "no_registrado": [
+          "commit",
+          "carga"
+        ]
+      },
+      "cifras": {
+        "corridas": [
+          {
+            "nodos": 3,
+            "rondas": 200,
+            "duracion_s": 0.0953,
+            "barrera_ms": {
+              "n": 200,
+              "p50_ms": 0.399,
+              "p95_ms": 0.804,
+              "max_ms": 1.633
+            },
+            "fecha": "2026-11-14T15:07:43-05:00",
+            "maquinas": [
+              "H45-022",
+              "H45-023",
+              "H45-024"
+            ]
+          },
+          {
+            "nodos": 4,
+            "rondas": 200,
+            "duracion_s": 0.1141,
+            "barrera_ms": {
+              "n": 200,
+              "p50_ms": 0.515,
+              "p95_ms": 0.855,
+              "max_ms": 1.153
+            },
+            "fecha": "2026-11-14T15:13:11-05:00",
+            "maquinas": [
+              "H45-022",
+              "H45-023",
+              "H45-024",
+              "H45-032"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "kmeans_gpu_laboratorio",
+      "que": "El mismo K-Means en las GPU del laboratorio (PyTorch, solo para comparar: no es parte del sistema)",
+      "fuente": [
+        {
+          "archivo": "reports/kmeans_gpu/kmeans_gpu_H45-022.json",
+          "sha256": "aeefd1f37de2746d89e1328554e6db0c6f4a59fefca225d6bb2035d84192cf3e"
+        },
+        {
+          "archivo": "reports/kmeans_gpu/kmeans_gpu_H45-023.json",
+          "sha256": "877c9c4c5bc84db691194cde590916d96a4565bdcd6db95102c526e2c7cb3c43"
+        },
+        {
+          "archivo": "reports/kmeans_gpu/kmeans_gpu_H45-024.json",
+          "sha256": "b9bd332adcc3e462853b5eb2990c92c173f89a8edf4c9921b1ce041f074b542b"
+        },
+        {
+          "archivo": "reports/kmeans_gpu/kmeans_gpu_H45-025.json",
+          "sha256": "9f9946105e9226087526bc6f0ef974877e407f859986b946185d300a851ba71e"
+        }
+      ],
+      "procedencia": {
+        "maquina": "H45-022, H45-023, H45-024, H45-025",
+        "fecha": null,
+        "commit": null,
+        "comando": "notebooks / laboratorio (PyTorch)",
+        "repeticiones": null,
+        "carga": null,
+        "no_registrado": [
+          "fecha",
+          "commit",
+          "repeticiones",
+          "carga"
+        ]
+      },
+      "cifras": {
+        "equipos": [
+          {
+            "equipo": "H45-022",
+            "dispositivo": "NVIDIA T1000 8GB",
+            "mismo_gold_que_go": true,
+            "velocidad": [
+              {
+                "replicas": 1,
+                "filas": 65873,
+                "precision": "float64",
+                "suma": "matmul",
+                "ms_subir_datos": 0.6053,
+                "ms_por_iteracion": 1.0299,
+                "millones_filas_por_s": 63.9606
+              },
+              {
+                "replicas": 1,
+                "filas": 65873,
+                "precision": "float64",
+                "suma": "atomica",
+                "ms_subir_datos": 0.6053,
+                "ms_por_iteracion": 0.6227,
+                "millones_filas_por_s": 105.7861
+              },
+              {
+                "replicas": 1,
+                "filas": 65873,
+                "precision": "float32",
+                "suma": "matmul",
+                "ms_subir_datos": 0.7525,
+                "ms_por_iteracion": 1.1892,
+                "millones_filas_por_s": 55.3927
+              },
+              {
+                "replicas": 1,
+                "filas": 65873,
+                "precision": "float32",
+                "suma": "atomica",
+                "ms_subir_datos": 0.7525,
+                "ms_por_iteracion": 0.6297,
+                "millones_filas_por_s": 104.6184
+              },
+              {
+                "replicas": 10,
+                "filas": 658730,
+                "precision": "float64",
+                "suma": "matmul",
+                "ms_subir_datos": 4.0548,
+                "ms_por_iteracion": 7.702,
+                "millones_filas_por_s": 85.5266
+              },
+              {
+                "replicas": 10,
+                "filas": 658730,
+                "precision": "float64",
+                "suma": "atomica",
+                "ms_subir_datos": 4.0548,
+                "ms_por_iteracion": 4.5103,
+                "millones_filas_por_s": 146.0502
+              },
+              {
+                "replicas": 10,
+                "filas": 658730,
+                "precision": "float32",
+                "suma": "matmul",
+                "ms_subir_datos": 3.4568,
+                "ms_por_iteracion": 3.7563,
+                "millones_filas_por_s": 175.3667
+              },
+              {
+                "replicas": 10,
+                "filas": 658730,
+                "precision": "float32",
+                "suma": "atomica",
+                "ms_subir_datos": 3.4568,
+                "ms_por_iteracion": 3.5107,
+                "millones_filas_por_s": 187.6376
+              },
+              {
+                "replicas": 100,
+                "filas": 6587300,
+                "precision": "float64",
+                "suma": "matmul",
+                "ms_subir_datos": 30.7391,
+                "ms_por_iteracion": 86.4246,
+                "millones_filas_por_s": 76.2202
+              },
+              {
+                "replicas": 100,
+                "filas": 6587300,
+                "precision": "float64",
+                "suma": "atomica",
+                "ms_subir_datos": 30.7391,
+                "ms_por_iteracion": 43.404,
+                "millones_filas_por_s": 151.7671
+              },
+              {
+                "replicas": 100,
+                "filas": 6587300,
+                "precision": "float32",
+                "suma": "matmul",
+                "ms_subir_datos": 30.9208,
+                "ms_por_iteracion": 35.2507,
+                "millones_filas_por_s": 186.8703
+              },
+              {
+                "replicas": 100,
+                "filas": 6587300,
+                "precision": "float32",
+                "suma": "atomica",
+                "ms_subir_datos": 30.9208,
+                "ms_por_iteracion": 33.4133,
+                "millones_filas_por_s": 197.146
+              },
+              {
+                "replicas": 300,
+                "filas": 19761900,
+                "precision": "float64",
+                "suma": "matmul",
+                "ms_subir_datos": 100.1801,
+                "ms_por_iteracion": 262.3976,
+                "millones_filas_por_s": 75.3128
+              },
+              {
+                "replicas": 300,
+                "filas": 19761900,
+                "precision": "float64",
+                "suma": "atomica",
+                "ms_subir_datos": 100.1801,
+                "ms_por_iteracion": 132.539,
+                "millones_filas_por_s": 149.1025
+              },
+              {
+                "replicas": 300,
+                "filas": 19761900,
+                "precision": "float32",
+                "suma": "matmul",
+                "ms_subir_datos": 98.3795,
+                "ms_por_iteracion": 108.8644,
+                "millones_filas_por_s": 181.5277
+              },
+              {
+                "replicas": 300,
+                "filas": 19761900,
+                "precision": "float32",
+                "suma": "atomica",
+                "ms_subir_datos": 98.3795,
+                "ms_por_iteracion": 101.6414,
+                "millones_filas_por_s": 194.4278
+              }
+            ]
+          },
+          {
+            "equipo": "H45-023",
+            "dispositivo": "NVIDIA T1000 8GB",
+            "mismo_gold_que_go": true,
+            "velocidad": [
+              {
+                "replicas": 1,
+                "filas": 65873,
+                "precision": "float64",
+                "suma": "matmul",
+                "ms_subir_datos": 0.5914,
+                "ms_por_iteracion": 1.0252,
+                "millones_filas_por_s": 64.2507
+              },
+              {
+                "replicas": 1,
+                "filas": 65873,
+                "precision": "float64",
+                "suma": "atomica",
+                "ms_subir_datos": 0.5914,
+                "ms_por_iteracion": 0.6366,
+                "millones_filas_por_s": 103.4763
+              },
+              {
+                "replicas": 1,
+                "filas": 65873,
+                "precision": "float32",
+                "suma": "matmul",
+                "ms_subir_datos": 0.7,
+                "ms_por_iteracion": 0.728,
+                "millones_filas_por_s": 90.4849
+              },
+              {
+                "replicas": 1,
+                "filas": 65873,
+                "precision": "float32",
+                "suma": "atomica",
+                "ms_subir_datos": 0.7,
+                "ms_por_iteracion": 1.1071,
+                "millones_filas_por_s": 59.5005
+              },
+              {
+                "replicas": 10,
+                "filas": 658730,
+                "precision": "float64",
+                "suma": "matmul",
+                "ms_subir_datos": 3.9421,
+                "ms_por_iteracion": 7.7715,
+                "millones_filas_por_s": 84.7623
+              },
+              {
+                "replicas": 10,
+                "filas": 658730,
+                "precision": "float64",
+                "suma": "atomica",
+                "ms_subir_datos": 3.9421,
+                "ms_por_iteracion": 4.6022,
+                "millones_filas_por_s": 143.1353
+              },
+              {
+                "replicas": 10,
+                "filas": 658730,
+                "precision": "float32",
+                "suma": "matmul",
+                "ms_subir_datos": 3.2154,
+                "ms_por_iteracion": 3.798,
+                "millones_filas_por_s": 173.4413
+              },
+              {
+                "replicas": 10,
+                "filas": 658730,
+                "precision": "float32",
+                "suma": "atomica",
+                "ms_subir_datos": 3.2154,
+                "ms_por_iteracion": 3.5866,
+                "millones_filas_por_s": 183.6616
+              },
+              {
+                "replicas": 100,
+                "filas": 6587300,
+                "precision": "float64",
+                "suma": "matmul",
+                "ms_subir_datos": 33.4899,
+                "ms_por_iteracion": 86.2895,
+                "millones_filas_por_s": 76.3395
+              },
+              {
+                "replicas": 100,
+                "filas": 6587300,
+                "precision": "float64",
+                "suma": "atomica",
+                "ms_subir_datos": 33.4899,
+                "ms_por_iteracion": 43.4776,
+                "millones_filas_por_s": 151.5102
+              },
+              {
+                "replicas": 100,
+                "filas": 6587300,
+                "precision": "float32",
+                "suma": "matmul",
+                "ms_subir_datos": 29.7897,
+                "ms_por_iteracion": 35.2039,
+                "millones_filas_por_s": 187.1185
+              },
+              {
+                "replicas": 100,
+                "filas": 6587300,
+                "precision": "float32",
+                "suma": "atomica",
+                "ms_subir_datos": 29.7897,
+                "ms_por_iteracion": 33.371,
+                "millones_filas_por_s": 197.3959
+              },
+              {
+                "replicas": 300,
+                "filas": 19761900,
+                "precision": "float64",
+                "suma": "matmul",
+                "ms_subir_datos": 92.0648,
+                "ms_por_iteracion": 259.7845,
+                "millones_filas_por_s": 76.0704
+              },
+              {
+                "replicas": 300,
+                "filas": 19761900,
+                "precision": "float64",
+                "suma": "atomica",
+                "ms_subir_datos": 92.0648,
+                "ms_por_iteracion": 131.3928,
+                "millones_filas_por_s": 150.4033
+              },
+              {
+                "replicas": 300,
+                "filas": 19761900,
+                "precision": "float32",
+                "suma": "matmul",
+                "ms_subir_datos": 99.2802,
+                "ms_por_iteracion": 108.1485,
+                "millones_filas_por_s": 182.7293
+              },
+              {
+                "replicas": 300,
+                "filas": 19761900,
+                "precision": "float32",
+                "suma": "atomica",
+                "ms_subir_datos": 99.2802,
+                "ms_por_iteracion": 101.3654,
+                "millones_filas_por_s": 194.957
+              }
+            ]
+          },
+          {
+            "equipo": "H45-024",
+            "dispositivo": "NVIDIA T1000 8GB",
+            "mismo_gold_que_go": true,
+            "velocidad": [
+              {
+                "replicas": 1,
+                "filas": 65873,
+                "precision": "float64",
+                "suma": "matmul",
+                "ms_subir_datos": 0.4767,
+                "ms_por_iteracion": 1.0151,
+                "millones_filas_por_s": 64.8931
+              },
+              {
+                "replicas": 1,
+                "filas": 65873,
+                "precision": "float64",
+                "suma": "atomica",
+                "ms_subir_datos": 0.4767,
+                "ms_por_iteracion": 0.6203,
+                "millones_filas_por_s": 106.204
+              },
+              {
+                "replicas": 1,
+                "filas": 65873,
+                "precision": "float32",
+                "suma": "matmul",
+                "ms_subir_datos": 0.7306,
+                "ms_por_iteracion": 0.7018,
+                "millones_filas_por_s": 93.8562
+              },
+              {
+                "replicas": 1,
+                "filas": 65873,
+                "precision": "float32",
+                "suma": "atomica",
+                "ms_subir_datos": 0.7306,
+                "ms_por_iteracion": 1.0688,
+                "millones_filas_por_s": 61.6327
+              },
+              {
+                "replicas": 10,
+                "filas": 658730,
+                "precision": "float64",
+                "suma": "matmul",
+                "ms_subir_datos": 3.9912,
+                "ms_por_iteracion": 7.7463,
+                "millones_filas_por_s": 85.0386
+              },
+              {
+                "replicas": 10,
+                "filas": 658730,
+                "precision": "float64",
+                "suma": "atomica",
+                "ms_subir_datos": 3.9912,
+                "ms_por_iteracion": 4.5318,
+                "millones_filas_por_s": 145.3556
+              },
+              {
+                "replicas": 10,
+                "filas": 658730,
+                "precision": "float32",
+                "suma": "matmul",
+                "ms_subir_datos": 3.2184,
+                "ms_por_iteracion": 3.8209,
+                "millones_filas_por_s": 172.4018
+              },
+              {
+                "replicas": 10,
+                "filas": 658730,
+                "precision": "float32",
+                "suma": "atomica",
+                "ms_subir_datos": 3.2184,
+                "ms_por_iteracion": 3.5545,
+                "millones_filas_por_s": 185.3228
+              },
+              {
+                "replicas": 100,
+                "filas": 6587300,
+                "precision": "float64",
+                "suma": "matmul",
+                "ms_subir_datos": 33.0371,
+                "ms_por_iteracion": 86.4798,
+                "millones_filas_por_s": 76.1715
+              },
+              {
+                "replicas": 100,
+                "filas": 6587300,
+                "precision": "float64",
+                "suma": "atomica",
+                "ms_subir_datos": 33.0371,
+                "ms_por_iteracion": 43.5212,
+                "millones_filas_por_s": 151.3584
+              },
+              {
+                "replicas": 100,
+                "filas": 6587300,
+                "precision": "float32",
+                "suma": "matmul",
+                "ms_subir_datos": 29.6223,
+                "ms_por_iteracion": 35.2944,
+                "millones_filas_por_s": 186.6387
+              },
+              {
+                "replicas": 100,
+                "filas": 6587300,
+                "precision": "float32",
+                "suma": "atomica",
+                "ms_subir_datos": 29.6223,
+                "ms_por_iteracion": 33.3619,
+                "millones_filas_por_s": 197.4501
+              },
+              {
+                "replicas": 300,
+                "filas": 19761900,
+                "precision": "float64",
+                "suma": "matmul",
+                "ms_subir_datos": 96.4161,
+                "ms_por_iteracion": 259.9298,
+                "millones_filas_por_s": 76.0278
+              },
+              {
+                "replicas": 300,
+                "filas": 19761900,
+                "precision": "float64",
+                "suma": "atomica",
+                "ms_subir_datos": 96.4161,
+                "ms_por_iteracion": 131.7189,
+                "millones_filas_por_s": 150.0309
+              },
+              {
+                "replicas": 300,
+                "filas": 19761900,
+                "precision": "float32",
+                "suma": "matmul",
+                "ms_subir_datos": 104.0616,
+                "ms_por_iteracion": 107.9514,
+                "millones_filas_por_s": 183.0629
+              },
+              {
+                "replicas": 300,
+                "filas": 19761900,
+                "precision": "float32",
+                "suma": "atomica",
+                "ms_subir_datos": 104.0616,
+                "ms_por_iteracion": 101.4227,
+                "millones_filas_por_s": 194.8468
+              }
+            ]
+          },
+          {
+            "equipo": "H45-025",
+            "dispositivo": "NVIDIA T1000 8GB",
+            "mismo_gold_que_go": true,
+            "velocidad": [
+              {
+                "replicas": 1,
+                "filas": 65873,
+                "precision": "float64",
+                "suma": "matmul",
+                "ms_subir_datos": 0.6184,
+                "ms_por_iteracion": 1.0173,
+                "millones_filas_por_s": 64.756
+              },
+              {
+                "replicas": 1,
+                "filas": 65873,
+                "precision": "float64",
+                "suma": "atomica",
+                "ms_subir_datos": 0.6184,
+                "ms_por_iteracion": 0.63,
+                "millones_filas_por_s": 104.5686
+              },
+              {
+                "replicas": 1,
+                "filas": 65873,
+                "precision": "float32",
+                "suma": "matmul",
+                "ms_subir_datos": 0.9976,
+                "ms_por_iteracion": 0.6765,
+                "millones_filas_por_s": 97.3732
+              },
+              {
+                "replicas": 1,
+                "filas": 65873,
+                "precision": "float32",
+                "suma": "atomica",
+                "ms_subir_datos": 0.9976,
+                "ms_por_iteracion": 0.6627,
+                "millones_filas_por_s": 99.4009
+              },
+              {
+                "replicas": 10,
+                "filas": 658730,
+                "precision": "float64",
+                "suma": "matmul",
+                "ms_subir_datos": 4.3706,
+                "ms_por_iteracion": 7.7926,
+                "millones_filas_por_s": 84.5328
+              },
+              {
+                "replicas": 10,
+                "filas": 658730,
+                "precision": "float64",
+                "suma": "atomica",
+                "ms_subir_datos": 4.3706,
+                "ms_por_iteracion": 4.5577,
+                "millones_filas_por_s": 144.5328
+              },
+              {
+                "replicas": 10,
+                "filas": 658730,
+                "precision": "float32",
+                "suma": "matmul",
+                "ms_subir_datos": 3.6139,
+                "ms_por_iteracion": 3.7517,
+                "millones_filas_por_s": 175.5794
+              },
+              {
+                "replicas": 10,
+                "filas": 658730,
+                "precision": "float32",
+                "suma": "atomica",
+                "ms_subir_datos": 3.6139,
+                "ms_por_iteracion": 3.534,
+                "millones_filas_por_s": 186.4005
+              },
+              {
+                "replicas": 100,
+                "filas": 6587300,
+                "precision": "float64",
+                "suma": "matmul",
+                "ms_subir_datos": 31.8866,
+                "ms_por_iteracion": 86.2166,
+                "millones_filas_por_s": 76.4041
+              },
+              {
+                "replicas": 100,
+                "filas": 6587300,
+                "precision": "float64",
+                "suma": "atomica",
+                "ms_subir_datos": 31.8866,
+                "ms_por_iteracion": 43.5031,
+                "millones_filas_por_s": 151.4214
+              },
+              {
+                "replicas": 100,
+                "filas": 6587300,
+                "precision": "float32",
+                "suma": "matmul",
+                "ms_subir_datos": 34.1409,
+                "ms_por_iteracion": 35.2536,
+                "millones_filas_por_s": 186.8544
+              },
+              {
+                "replicas": 100,
+                "filas": 6587300,
+                "precision": "float32",
+                "suma": "atomica",
+                "ms_subir_datos": 34.1409,
+                "ms_por_iteracion": 33.3602,
+                "millones_filas_por_s": 197.4598
+              },
+              {
+                "replicas": 300,
+                "filas": 19761900,
+                "precision": "float64",
+                "suma": "matmul",
+                "ms_subir_datos": 97.079,
+                "ms_por_iteracion": 259.7297,
+                "millones_filas_por_s": 76.0864
+              },
+              {
+                "replicas": 300,
+                "filas": 19761900,
+                "precision": "float64",
+                "suma": "atomica",
+                "ms_subir_datos": 97.079,
+                "ms_por_iteracion": 131.6017,
+                "millones_filas_por_s": 150.1644
+              },
+              {
+                "replicas": 300,
+                "filas": 19761900,
+                "precision": "float32",
+                "suma": "matmul",
+                "ms_subir_datos": 103.0234,
+                "ms_por_iteracion": 108.1787,
+                "millones_filas_por_s": 182.6783
+              },
+              {
+                "replicas": 300,
+                "filas": 19761900,
+                "precision": "float32",
+                "suma": "atomica",
+                "ms_subir_datos": 103.0234,
+                "ms_por_iteracion": 101.3793,
+                "millones_filas_por_s": 194.9304
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "api_latencia_pc4",
+      "que": "Latencia de POST /api/predicciones del lado del cliente (cmd/carga), PC4, directo a la API",
+      "fuente": {
+        "archivo": "reports/api_latencia.json",
+        "sha256": "c16d1eac28e9bf640c06fca4c6809421a2b1eb5eb208444ef39593d787860126"
+      },
+      "procedencia": {
+        "maquina": "rosewt-lenovo",
+        "fecha": "2026-11-21T22:14:04.256026286-05:00",
+        "commit": "921696496bd61b68e590b24bffcf4a6c9b8438e4",
+        "comando": "cmd/carga -url http://localhost:8080 -clientes 1,4,16,64 -pedidos 20000",
+        "repeticiones": 20000,
+        "carga": null,
+        "cpus_logicas": 14,
+        "arbol_sucio": true,
+        "servidor": {
+          "api": "ok",
+          "mongo": "ok",
+          "redis": "ok",
+          "nodos_en_pool": 3,
+          "modelo_activo": "entrenado-e-20261121-2214"
+        },
+        "comando_reconstruido": true,
+        "no_registrado": [
+          "carga"
+        ]
+      },
+      "cifras": {
+        "ruta": "POST /api/predicciones",
+        "limite_ms": 100,
+        "cumple": true,
+        "niveles": [
+          {
+            "clientes": 1,
+            "pedidos": 20000,
+            "errores": 0,
+            "pedidos_por_segundo": 6060.784,
+            "p50_ms": 0.153,
+            "p95_ms": 0.204,
+            "p99_ms": 0.274,
+            "max_ms": 2.916
+          },
+          {
+            "clientes": 4,
+            "pedidos": 20000,
+            "errores": 0,
+            "pedidos_por_segundo": 24406.117,
+            "p50_ms": 0.139,
+            "p95_ms": 0.24,
+            "p99_ms": 0.432,
+            "max_ms": 1.429
+          },
+          {
+            "clientes": 16,
+            "pedidos": 20000,
+            "errores": 0,
+            "pedidos_por_segundo": 36343.944,
+            "p50_ms": 0.339,
+            "p95_ms": 0.903,
+            "p99_ms": 1.292,
+            "max_ms": 2.914
+          },
+          {
+            "clientes": 64,
+            "pedidos": 20000,
+            "errores": 0,
+            "pedidos_por_segundo": 51967.43,
+            "p50_ms": 0.997,
+            "p95_ms": 2.371,
+            "p99_ms": 3.136,
+            "max_ms": 4.837
+          }
+        ],
+        "escrituras": {
+          "mongo": {
+            "escritas": 80800,
+            "descartadas": 0,
+            "fallidas": 0,
+            "lotes": 23142,
+            "por_lote": 3.49
+          },
+          "redis": {
+            "escritas": 80800,
+            "descartadas": 0,
+            "fallidas": 0,
+            "lotes": 31939,
+            "por_lote": 2.53
+          },
+          "predicciones_aceptadas": 80800,
+          "predicciones_por_s_durante_la_medicion": 15986
+        }
+      }
+    },
+    {
+      "id": "api_latencia_tb2_directa",
+      "que": "Latencia de POST /api/predicciones (cmd/carga), TB2, directo a la API del Compose",
+      "fuente": {
+        "archivo": "docs/informe/capturas/tb2/pruebas/api_latencia_directa.json",
+        "sha256": "d44fb531b7aff6e7668637b773a3142468acdd0883ddc0116a98b835ed6eb63c"
+      },
+      "procedencia": {
+        "maquina": "rosewt-lenovo",
+        "fecha": "2026-11-27T18:43:22.304375642-05:00",
+        "commit": "6d91f4fb694bb9a6c4c811ff1d2f0a0e4caf7e79",
+        "comando": "cmd/carga -url http://localhost:8080 -clientes 1,4,16,64 -pedidos 5000",
+        "repeticiones": 5000,
+        "carga": null,
+        "cpus_logicas": 14,
+        "arbol_sucio": true,
+        "servidor": {
+          "api": "ok",
+          "mongo": "ok",
+          "redis": "ok",
+          "nodos_en_pool": 2,
+          "modelo_activo": "entrenado-e-20261127-1837"
+        },
+        "comando_reconstruido": true,
+        "no_registrado": [
+          "carga"
+        ]
+      },
+      "cifras": {
+        "ruta": "POST /api/predicciones",
+        "limite_ms": 100,
+        "cumple": true,
+        "niveles": [
+          {
+            "clientes": 1,
+            "pedidos": 5000,
+            "errores": 0,
+            "pedidos_por_segundo": 5726.994,
+            "p50_ms": 0.161,
+            "p95_ms": 0.224,
+            "p99_ms": 0.325,
+            "max_ms": 1.557
+          },
+          {
+            "clientes": 4,
+            "pedidos": 5000,
+            "errores": 0,
+            "pedidos_por_segundo": 23188.287,
+            "p50_ms": 0.144,
+            "p95_ms": 0.268,
+            "p99_ms": 0.485,
+            "max_ms": 1.289
+          },
+          {
+            "clientes": 16,
+            "pedidos": 5000,
+            "errores": 0,
+            "pedidos_por_segundo": 29203.981,
+            "p50_ms": 0.41,
+            "p95_ms": 1.247,
+            "p99_ms": 2.008,
+            "max_ms": 3.761
+          },
+          {
+            "clientes": 64,
+            "pedidos": 5000,
+            "errores": 0,
+            "pedidos_por_segundo": 40896.054,
+            "p50_ms": 1.192,
+            "p95_ms": 3.179,
+            "p99_ms": 4.323,
+            "max_ms": 8.394
+          }
+        ],
+        "escrituras": {
+          "mongo": {
+            "escritas": 20800,
+            "descartadas": 0,
+            "fallidas": 0,
+            "lotes": 6098,
+            "por_lote": 3.41
+          },
+          "redis": {
+            "escritas": 20800,
+            "descartadas": 0,
+            "fallidas": 0,
+            "lotes": 8297,
+            "por_lote": 2.51
+          },
+          "predicciones_aceptadas": 20800,
+          "predicciones_por_s_durante_la_medicion": 15049
+        }
+      }
+    },
+    {
+      "id": "api_latencia_tb2_caddy",
+      "que": "Latencia de POST /api/predicciones (cmd/carga), TB2, por el Caddy de la UI (el camino del navegador)",
+      "fuente": {
+        "archivo": "docs/informe/capturas/tb2/pruebas/api_latencia_caddy.json",
+        "sha256": "5da64448407a7049114a5401a94a7321186c2162207697b1e8161a6dfb6c8d5f"
+      },
+      "procedencia": {
+        "maquina": "rosewt-lenovo",
+        "fecha": "2026-11-27T18:43:24.022795758-05:00",
+        "commit": "6d91f4fb694bb9a6c4c811ff1d2f0a0e4caf7e79",
+        "comando": "cmd/carga -url http://localhost:8081 -clientes 1,4,16,64 -pedidos 5000",
+        "repeticiones": 5000,
+        "carga": null,
+        "cpus_logicas": 14,
+        "arbol_sucio": true,
+        "servidor": {
+          "api": "ok",
+          "mongo": "ok",
+          "redis": "ok",
+          "nodos_en_pool": 2,
+          "modelo_activo": "entrenado-e-20261127-1837"
+        },
+        "comando_reconstruido": true,
+        "no_registrado": [
+          "carga"
+        ]
+      },
+      "cifras": {
+        "ruta": "POST /api/predicciones",
+        "limite_ms": 100,
+        "cumple": true,
+        "niveles": [
+          {
+            "clientes": 1,
+            "pedidos": 5000,
+            "errores": 0,
+            "pedidos_por_segundo": 2572.732,
+            "p50_ms": 0.353,
+            "p95_ms": 0.519,
+            "p99_ms": 0.907,
+            "max_ms": 3.754
+          },
+          {
+            "clientes": 4,
+            "pedidos": 5000,
+            "errores": 0,
+            "pedidos_por_segundo": 8926.463,
+            "p50_ms": 0.376,
+            "p95_ms": 0.766,
+            "p99_ms": 1.137,
+            "max_ms": 3.292
+          },
+          {
+            "clientes": 16,
+            "pedidos": 5000,
+            "errores": 0,
+            "pedidos_por_segundo": 15151.819,
+            "p50_ms": 0.909,
+            "p95_ms": 1.95,
+            "p99_ms": 2.497,
+            "max_ms": 3.889
+          },
+          {
+            "clientes": 64,
+            "pedidos": 5000,
+            "errores": 0,
+            "pedidos_por_segundo": 15851.946,
+            "p50_ms": 3.386,
+            "p95_ms": 7.825,
+            "p99_ms": 12.95,
+            "max_ms": 20.08
+          }
+        ],
+        "escrituras": {
+          "mongo": {
+            "escritas": 20800,
+            "descartadas": 0,
+            "fallidas": 0,
+            "lotes": 8138,
+            "por_lote": 2.56
+          },
+          "redis": {
+            "escritas": 20800,
+            "descartadas": 0,
+            "fallidas": 0,
+            "lotes": 10099,
+            "por_lote": 2.06
+          },
+          "predicciones_aceptadas": 20800,
+          "predicciones_por_s_durante_la_medicion": 6605
+        }
+      }
+    },
+    {
+      "id": "websocket_entre_sesiones",
+      "que": "Del POST /api/predicciones de una sesión (admin) a la llegada del estacion.regimen a otra (invitado) por el WebSocket",
+      "fuente": {
+        "archivo": "docs/informe/capturas/tb2/pruebas/ws_latencia.json",
+        "sha256": "fac62f6e95d82dcc39582e90339bf0d61db71f2fd9aeb7c2b496ecc883ea47d1"
+      },
+      "procedencia": {
+        "maquina": null,
+        "fecha": "2026-11-28T02:06:52.691Z",
+        "commit": null,
+        "comando": "node docs/informe/capturas/tb2/pruebas/medir_ws.mjs http://localhost:8081",
+        "repeticiones": 132,
+        "carga": null,
+        "emisor": {
+          "usuario": "admin",
+          "rol": "admin",
+          "abre_websocket": false
+        },
+        "receptor": {
+          "usuario": "invitado (API_INVITADO)",
+          "rol": "usuario",
+          "abre_websocket": true,
+          "manda_lecturas": false
+        },
+        "comando_reconstruido": true,
+        "no_registrado": [
+          "maquina",
+          "commit",
+          "carga"
+        ]
+      },
+      "cifras": {
+        "lecturas": 132,
+        "errores_http": 0,
+        "sin_evento": 0,
+        "finales_que_no_coinciden": 0,
+        "respuesta_ms": {
+          "n": 132,
+          "p50": 1.98,
+          "p95": 6.18,
+          "p99": 9.52,
+          "max": 11.57
+        },
+        "evento_ms": {
+          "n": 132,
+          "p50": 2.25,
+          "p95": 6.43,
+          "p99": 9.98,
+          "max": 11.78
+        },
+        "cumple": true
+      }
+    }
+  ]
+}
