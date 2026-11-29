@@ -928,7 +928,8 @@
           }
         ],
         "terminadas": 45,
-        "corridas": 45
+        "corridas": 45,
+        "fallidas": []
       }
     },
     {
